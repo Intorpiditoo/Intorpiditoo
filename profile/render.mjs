@@ -8,7 +8,8 @@ import subsetFont from 'subset-font';
 import * as simpleIcons from 'simple-icons';
 
 const here = new URL('./', import.meta.url);
-const FULL = 1280, HALF = 630;
+// Two half cards fill one full row: each SVG is 640 wide, the card inside is 635, the rest is the gap between them.
+const FULL = 1280, HALF = 635, HALF_SVG = 640;
 
 // ---------- small helpers ----------
 const num = n => String(Math.round(n * 100) / 100);
@@ -21,11 +22,11 @@ const luminance = hex => rgb(hex).map(v => (v /= 255) <= 0.04045 ? v / 12.92 : (
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 // Every colour is built from the five square tones and the four card colours in config.json.
-function makeTheme(mode, c) {
+function makeTheme(mode, c, loop) {
   const [empty, l1, l2, accent, l4] = c.squares, dark = mode === 'dark';
   const ramp = [l1, l2, accent, l4];
   return {
-    mode, dark, ...c, empty, accent, levels: [empty, ...ramp],
+    mode, dark, loop, ...c, empty, accent, levels: [empty, ...ramp],
     shades: Array.from({ length: 7 }, (_, i) => { const p = i / 6 * 3, k = Math.min(2, Math.floor(p)); return mix(ramp[k], ramp[k + 1], p - k); }),
     accentText: dark ? accent : l4,
     tile: mix(c.card, empty, 0.55),
@@ -56,8 +57,8 @@ const KINDS = {
   fade: { id: 'f', dur: 0.4, from: 'opacity:0;transform:none', ease: 'ease-out' },
 };
 class Card {
-  constructor(theme, { width = FULL, height, loop = 12, title, description }) {
-    Object.assign(this, { theme, width, height, loop, title, description, body: '', letters: { 400: new Set(), 700: new Set() }, rules: new Map() });
+  constructor(theme, { width = FULL, height, title, description }) {
+    Object.assign(this, { theme, width, height, loop: theme.loop, title, description, body: '', letters: { 400: new Set(), 700: new Set() }, rules: new Map() });
   }
   pct(t) { return num(Math.max(0, Math.min(100, t / this.loop * 100))) + '%'; }
   // class that makes a piece appear at a given moment
@@ -86,15 +87,17 @@ class Card {
   async svg() {
     const { theme: t, width: w, height: h } = this;
     const faces = (await Promise.all([400, 700].filter(k => this.letters[k].size).map(k => fontFace(k, this.letters[k])))).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-labelledby="t d"><title id="t">${esc(this.title)}</title><desc id="d">${esc(this.description)}</desc>`
+    const full = this.side ? HALF_SVG : w, left = this.side === 'right' ? w - full : 0;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${left} 0 ${full} ${h}" width="${full}" height="${h}" role="img" aria-labelledby="t d"><title id="t">${esc(this.title)}</title><desc id="d">${esc(this.description)}</desc>`
       + `<style>${faces}text{font-family:JBM,ui-monospace,Consolas,monospace;font-variant-ligatures:none;white-space:pre}.b{font-weight:700}${[...this.rules.values()].join('')}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>`
       + `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="15" fill="${t.card}" stroke="${t.border}" stroke-width="1.5"/>${this.body}</svg>\n`;
   }
 }
 
-// ---------- logos: simple-icons, or a simple line drawing when there is none ----------
+// ---------- logos: simple-icons, an SVG file next to config.json, or a simple line drawing ----------
 const bySlug = new Map(Object.values(simpleIcons).filter(i => i?.slug).map(i => [i.slug, i]));
 const LINES = {
+  'line:database': { path: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
   'line:powerbi': { color: '#F2C811', path: '<rect x="3" y="13" width="5" height="8.5" rx="1.2"/><rect x="9.5" y="8" width="5" height="13.5" rx="1.2"/><rect x="16" y="2.5" width="5" height="19" rx="1.2"/>' },
   default: { path: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/>' },
 };
@@ -107,11 +110,19 @@ function visible(theme, color, background) {
   for (let t = 0.05; t < 1; t += 0.05) { const m = mix(color, yellow ? theme.levels[4] : theme.text, t); if (contrast(m, background) >= enough) return m; }
   return theme.text;
 }
+const svgFiles = new Map(); // file name -> { viewBox, body }, with ids that cannot clash inside a card
+async function loadSvg(file) {
+  const id = slug(file) + '-', svg = await fs.readFile(new URL(file, here), 'utf8');
+  svgFiles.set(file, { viewBox: /viewBox="([^"]+)"/.exec(svg)[1], body: svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')).replace(/>\s+</g, '><').trim()
+    .replace(/\bid="/g, `id="${id}`).replace(/url\(#/g, `url(#${id}`).replace(/href="#/g, `href="#${id}`) });
+}
 function logo(theme, name, x, y, size, background) {
+  const own = svgFiles.get(name);
+  if (own) return `<svg x="${num(x)}" y="${num(y)}" width="${size}" height="${size}" viewBox="${own.viewBox}">${own.body}</svg>`;
   const icon = bySlug.get(name), open = `<svg x="${num(x)}" y="${num(y)}" width="${size}" height="${size}" viewBox="0 0 24 24"`;
   if (icon) return `${open} fill="${visible(theme, '#' + icon.hex, background)}"><path d="${icon.path}"/></svg>`;
   const line = LINES[name] ?? LINES.default;
-  return `${open} fill="none" stroke="${visible(theme, line.color ?? theme.accentText, background)}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${line.path}</svg>`;
+  return `${open} fill="none" stroke="${visible(theme, line.color ?? theme.accent, background)}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${line.path}</svg>`;
 }
 
 // ---------- 5x7 pixel letters ----------
@@ -177,7 +188,7 @@ function sampleData(username) {
 
 // ---------- the cards ----------
 function header(theme, { config, picture }) {
-  const card = new Card(theme, { height: 420, loop: 14, title: config.name, description: `${config.name}. ${config.role}. ${config.location}.` });
+  const card = new Card(theme, { height: 420, title: config.name, description: `${config.name}. ${config.role}. ${config.location}.` });
   const { G } = picture, level = picture.level(theme.dark), p = 8.5, s = 7.2, x0 = 40, y0 = 40;
   let empty = '', lit = '';
   for (let c = 0; c < G * G; c++) {
@@ -207,7 +218,7 @@ function header(theme, { config, picture }) {
 
 function about(theme, { config }) {
   const list = config.about, y0 = 104, gap = 46, h = y0 + gap * (list.length - 1) + 48, size = 18, cw = size * 0.6, ref = '(HEAD -> main) ';
-  const card = new Card(theme, { height: h, loop: 12, title: 'About', description: list.map(l => `${l.message} (${l.date})`).join('; ') }).heading('about', 'git log --graph');
+  const card = new Card(theme, { height: h, title: 'About', description: list.map(l => `${l.message} (${l.date})`).join('; ') }).heading('about', 'git log --graph');
   const step = 0.28, start = 0.3, length = gap * (list.length - 1);
   if (length) {
     card.rule('g', `@keyframes g{0%,${card.pct(start)}{transform:scaleY(0);opacity:1}${card.pct(start + step * (list.length - 1) + 0.15)},${card.pct(card.loop - 0.75)}{transform:none;opacity:1}${card.pct(card.loop - 0.35)}{transform:none;opacity:0}100%{transform:scaleY(0);opacity:0}}.g{transform-origin:54px ${y0}px;animation:g ${card.loop}s infinite}`);
@@ -224,7 +235,7 @@ function about(theme, { config }) {
 
 function stack(theme, { config }) {
   const list = config.stack, cols = 8, gap = 14, x0 = 36, y0 = 78, tile = (FULL - 2 * x0 - gap * (cols - 1)) / cols, rows = Math.ceil(list.length / cols);
-  const card = new Card(theme, { height: Math.round(y0 + rows * tile + (rows - 1) * gap + 36), loop: 13, title: 'Stack', description: list.map(s => s.name).join(', ') }).heading('stack', 'ls ~/stack');
+  const card = new Card(theme, { height: Math.round(y0 + rows * tile + (rows - 1) * gap + 36), title: 'Stack', description: list.map(s => s.name).join(', ') }).heading('stack', 'ls ~/stack');
   list.forEach(({ name, icon }, i) => {
     const x = x0 + i % cols * (tile + gap), y = y0 + ((i / cols) | 0) * (tile + gap);
     card.add(`<g class="${card.entrance('flip', 0.25 + i * Math.min(0.1, 2.4 / list.length))}"><rect x="${num(x)}" y="${num(y)}" width="${num(tile)}" height="${num(tile)}" rx="12" fill="${theme.tile}" stroke="${theme.border}" stroke-width="1.5"/>`
@@ -235,8 +246,8 @@ function stack(theme, { config }) {
 
 function stats(theme, { data }) {
   const list = [['commits', data.commits], ['PRs', data.pullRequests], ['issues', data.issues], ['stars', data.stars], ['repos', data.repos]];
-  const card = new Card(theme, { width: HALF, height: 384, loop: 12, title: 'Stats', description: statsText(data) }).heading('stats');
-  const BLOCKS = 11, x0 = 60, step = 110.7, w = 65, pitch = 17.2, bh = 14.4, base = 323, max = Math.max(...list.map(l => l[1]), 10); // a full tower means 10 or more
+  const card = new Card(theme, { width: HALF, height: 384, title: 'Stats', description: statsText(data) }).heading('stats');
+  const BLOCKS = 11, x0 = 62.5, step = 110.7, w = 65, pitch = 17.2, bh = 14.4, base = 323, max = Math.max(...list.map(l => l[1]), 10); // a full tower means 10 or more
   list.forEach(([label, value], c) => {
     const x = x0 + c * step, start = 0.2 + c * 0.15, blocks = value ? Math.max(1, Math.round(BLOCKS * Math.log(1 + value) / Math.log(1 + max))) : 0; // log scale
     for (let r = 0; r < blocks; r++) {
@@ -260,7 +271,7 @@ function languageShares(languages) {
   return main;
 }
 function languages(theme, { data }) {
-  const shares = languageShares(data.languages), card = new Card(theme, { width: HALF, height: 384, loop: 12, title: 'Languages', description: languagesText(data) }).heading('languages');
+  const shares = languageShares(data.languages), card = new Card(theme, { width: HALF, height: 384, title: 'Languages', description: languagesText(data) }).heading('languages');
   const x0 = 45, y0 = 93, p = 25.2, s = 23, owner = shares.flatMap((l, i) => Array(l.squares).fill(i));
   for (let i = 0; i < 100; i++) card.add(card.square(x0 + i % 10 * p, y0 + ((i / 10) | 0) * p, s, shares.length ? theme.languages[owner[i]] : theme.empty, card.entrance('pop', 0.2 + i * 0.017), 3.6));
   shares.forEach((l, i) => {
@@ -273,7 +284,7 @@ function languages(theme, { data }) {
 
 function streak(theme, { data }) {
   const { calendar } = data, { current, longest } = streaks(calendar), total = calendar.reduce((s, d) => s + d.count, 0);
-  const card = new Card(theme, { height: 274, loop: 14, title: 'Streak', description: streakText(data) }).heading('streak');
+  const card = new Card(theme, { height: 274, title: 'Streak', description: streakText(data) }).heading('streak');
   const p = 15.1, s = 12.6, x0 = 76, y0 = 110, first = new Date(calendar[0].date + 'T00:00Z').getUTCDay(), spot = i => [Math.floor((i + first) / 7), (i + first) % 7];
   ['Mon', 'Wed', 'Fri'].forEach((d, i) => card.add(card.text(36, y0 + (i * 2 + 1) * p + 11, d, { size: 14, fill: theme.secondary })));
   let month = calendar[0].date.slice(5, 7), glow = '';
@@ -302,7 +313,7 @@ function wrapWords(text, max, lines) {
 }
 const REPO = 'M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z';
 const project = item => theme => {
-  const card = new Card(theme, { width: HALF, height: 212, loop: 12, title: item.name, description: item.description }), size = Math.min(20.5, 440 / (item.name.length * 0.6));
+  const card = new Card(theme, { width: HALF, height: 212, title: item.name, description: item.description }), size = Math.min(20.5, 440 / (item.name.length * 0.6));
   card.add(`<g class="${card.entrance('rise', 0.2)}"><svg x="35" y="32" width="20" height="20" viewBox="0 0 16 16"><path d="${REPO}" fill="${theme.secondary}"/></svg>${card.text(63, 50, item.name, { size, bold: true, fill: theme.accentText })}</g>`);
   theme.levels.slice(1).forEach((c, i) => card.add(card.square(HALF - 36 - (4 - i) * 15 + 3, 37, 12, c, card.entrance('pop', 0.3 + i * 0.16), 2.4)));
   wrapWords(item.description, 58, 2).forEach((line, i) => card.add(card.text(36, 94 + i * 25, line, { size: 16, cls: card.entrance('rise', 0.45 + i * 0.14) })));
@@ -313,7 +324,7 @@ const project = item => theme => {
 };
 
 const link = item => theme => {
-  const card = new Card(theme, { width: 300, height: 92, loop: 11, title: item.name, description: `${item.name}: ${item.handle}` }), n = 20;
+  const card = new Card(theme, { width: 300, height: 92, title: item.name, description: `${item.name}: ${item.handle}` }), n = 20;
   card.add(`<g class="${card.entrance('flip', 0.2)}">${logo(theme, item.icon, 22, 25, 34, theme.card)}</g>`);
   card.add(`<g class="${card.entrance('rise', 0.35)}">${card.text(74, 37, item.name, { size: 19, bold: true })}${card.text(74, 58, item.handle, { size: 15.5, fill: theme.secondary })}</g>`);
   for (let i = 0; i < n; i++) card.add(card.square(74 + i * 10, 69, 7.6, theme.shades[Math.floor(i / n * 7)], card.entrance('pop', 0.6 + i * 0.05), 1.6));
@@ -321,7 +332,7 @@ const link = item => theme => {
 };
 
 function footer(theme) {
-  const card = new Card(theme, { height: 138, loop: 12, title: 'git push origin main', description: 'Everything up-to-date' }), n = 64, p = (FULL - 72) / n;
+  const card = new Card(theme, { height: 138, title: 'git push origin main', description: 'Everything up-to-date' }), n = 64, p = (FULL - 72) / n;
   card.add(card.text(36, 48, '$', { size: 18.6, bold: true, fill: theme.accentText })).add(card.text(59, 48, 'git push origin main', { size: 18.6, bold: true }));
   for (let i = 0; i < n; i++) {
     const x = 36 + i * p;
@@ -343,31 +354,32 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 export async function renderAll({ sample = false } = {}) {
   const config = JSON.parse(await fs.readFile(new URL('config.json', here), 'utf8'));
   const saved = sample ? null : await fs.readFile(new URL('data/github.json', here), 'utf8').then(JSON.parse, () => null);
+  for (const { icon } of [...config.stack, ...config.links]) if (icon.endsWith('.svg')) await loadSvg(icon);
   const context = { config, data: saved ?? sampleData(config.username), picture: await readPicture(config.photo) }, { data } = context;
   const rows = [
     [{ file: 'header', draw: header, width: '100%', alt: `${config.name}. ${config.role}. ${config.location}` }],
     [{ file: 'about', draw: about, width: '100%', alt: `About: ${config.about.map(a => `${a.message} (${a.date})`).join('; ')}` }],
     [{ file: 'stack', draw: stack, width: '100%', alt: `Stack: ${config.stack.map(s => s.name).join(', ')}` }],
-    [{ file: 'stats', draw: stats, width: '49%', alt: `Stats: ${statsText(data)}` }, { file: 'languages', draw: languages, width: '49%', alt: `Languages: ${languagesText(data)}` }],
+    [{ file: 'stats', draw: stats, side: 'left', width: '50%', alt: `Stats: ${statsText(data)}` }, { file: 'languages', draw: languages, side: 'right', width: '50%', alt: `Languages: ${languagesText(data)}` }],
     [{ file: 'streak', draw: streak, width: '100%', alt: `Streak: ${streakText(data)}` }],
     [{ file: 'projects', draw: projectsHeading, width: '100%', alt: 'Projects' }],
   ];
-  const projects = config.projects.map((p, i) => ({ file: `project-${i + 1}-${slug(p.name)}`, draw: project(p), width: '49%', alt: `${p.name}: ${p.description} ${p.language}, ${p.tags.join(', ')}`, href: p.link }));
+  const projects = config.projects.map((p, i) => ({ file: `project-${i + 1}-${slug(p.name)}`, draw: project(p), side: i % 2 ? 'right' : 'left', width: '50%', alt: `${p.name}: ${p.description} ${p.language}, ${p.tags.join(', ')}`, href: p.link }));
   for (let i = 0; i < projects.length; i += 2) rows.push(projects.slice(i, i + 2));
   rows.push(config.links.map(l => ({ file: `link-${slug(l.name)}`, draw: link(l), width: '23%', alt: `${l.name}: ${l.handle}`, href: l.url })));
   rows.push([{ file: 'footer', draw: footer, width: '100%', alt: 'git push origin main: everything up-to-date' }]);
 
   const files = new Map();
   for (const mode of ['light', 'dark']) {
-    const theme = makeTheme(mode, config.colors[mode]);
-    for (const { file, draw } of rows.flat()) files.set(`${file}-${mode}.svg`, await draw(theme, context).svg());
+    const theme = makeTheme(mode, config.colors[mode], config.loopSeconds ?? 25);
+    for (const { file, draw, side } of rows.flat()) files.set(`${file}-${mode}.svg`, await Object.assign(draw(theme, context), { side }).svg());
   }
   const picture = c => {
     const img = `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${c.file}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/${c.file}-light.svg"><img src="./profile/cards/${c.file}-light.svg" width="${c.width}" alt="${esc(c.alt)}"></picture>`;
     return c.href ? `<a href="${esc(c.href)}">${img}</a>` : img;
   };
-  // a project without a neighbour stays on the left, every other row is centred
-  const readme = '<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->\n' + rows.map(r => `<div${r.length === 1 && r[0].width === '49%' ? '' : ' align="center"'}>\n${r.map(picture).join('\n')}\n</div>`).join('\n') + '\n';
+  // half cards touch (no space in between, or the pair would not fit); a project without a neighbour stays on the left
+  const readme = '<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->\n' + rows.map(r => `<div${r[0].side ? '' : ' align="center"'}>\n${r.map(picture).join(r[0].side ? '' : '\n')}\n</div>`).join('\n') + '\n';
   return { files, readme, sample: !!data.sample };
 }
 
