@@ -1,0 +1,65 @@
+{
+  "username": "Intorpiditoo",
+  "name": "FEDERICO",
+  "role": "Soon-to-be full stack developer",
+  "location": "Italy, Student ITS Smart Academy",
+  "photo": {
+    "file": "photo.png",
+    "kind": "logo",
+    "crop": null
+  },
+  "about": [
+    { "message": "building this profile out of little squares", "date": "Today" },
+    { "message": "learning about big data and statistics", "date": "This week" },
+    { "message": "learning about operating systems", "date": "This week" },
+    { "message": "a prototype of a password manager", "date": "Nov 2026" },
+    { "message": "init: Starting Journey 2025", "date": "Nov 2025" }
+  ],
+  "stack": [
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "React", "icon": "react" },
+    { "name": "Ionic", "icon": "ionic" },
+    { "name": "HTML", "icon": "html5" },
+    { "name": "PHP", "icon": "php" },
+    { "name": "Laravel", "icon": "laravel" },
+    { "name": "Python", "icon": "python" },
+    { "name": "Node.js", "icon": "nodedotjs" },
+    { "name": "Express", "icon": "express" },
+    { "name": "C", "icon": "c" },
+    { "name": "MySQL", "icon": "mysql" },
+    { "name": "SQLite", "icon": "sqlite" },
+    { "name": "Prisma ORM", "icon": "prisma" },
+    { "name": "DBeaver", "icon": "dbeaver" },
+    { "name": "Power BI", "icon": "line:powerbi" },
+    { "name": "Git", "icon": "git" },
+    { "name": "GitHub Actions", "icon": "githubactions" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Claude", "icon": "claude" }
+  ],
+  "projects": [
+    {
+      "name": "Intorpiditoo",
+      "link": "https://github.com/Intorpiditoo/Intorpiditoo",
+      "description": "This README. Every card is an animated SVG that builds itself out of little squares.",
+      "language": "JavaScript",
+      "tags": ["SVG", "Actions", "GraphQL"]
+    }
+  ],
+  "links": [
+    { "name": "Instagram", "handle": "@Intorpiditoo", "icon": "instagram", "url": "https://www.instagram.com/Intorpiditoo/" },
+    { "name": "GitHub", "handle": "Intorpiditoo", "icon": "github", "url": "https://github.com/Intorpiditoo" },
+    { "name": "Discord", "handle": "Intorpidito", "icon": "discord", "url": "https://discord.com/users/277847789118029824" },
+    { "name": "Telegram", "handle": "@Intorpiditoo", "icon": "telegram", "url": "https://t.me/Intorpiditoo" }
+  ],
+  "colors": {
+    "light": {
+      "card": "#FBF4EC", "border": "#EAD9C9", "text": "#1E120A", "secondary": "#7A6352",
+      "squares": ["#F3E5D8", "#FFCFA6", "#FFA05A", "#FF6B1A", "#B8430A"]
+    },
+    "dark": {
+      "card": "#140E0A", "border": "#2E2018", "text": "#FBF4EC", "secondary": "#A9968A",
+      "squares": ["#24180F", "#5A2A0B", "#A1480E", "#FF6B1A", "#FF9D5C"]
+    }
+  }
+}
