@@ -8,8 +8,8 @@ import subsetFont from 'subset-font';
 import * as simpleIcons from 'simple-icons';
 
 const here = new URL('./', import.meta.url);
-// Two half cards fill one full row: each SVG is 640 wide, the card inside is 635, the rest is the gap between them.
-const FULL = 1280, HALF = 635, HALF_SVG = 640;
+// Cards that share a row fill it exactly: the SVGs touch and the gap between the cards is drawn inside them.
+const FULL = 1280, GAP = 10, share = n => (FULL - GAP * (n - 1)) / n, HALF = share(2), QUARTER = share(4);
 
 // ---------- small helpers ----------
 const num = n => String(Math.round(n * 100) / 100);
@@ -87,8 +87,8 @@ class Card {
   async svg() {
     const { theme: t, width: w, height: h } = this;
     const faces = (await Promise.all([400, 700].filter(k => this.letters[k].size).map(k => fontFace(k, this.letters[k])))).join('');
-    const full = this.side ? HALF_SVG : w, left = this.side === 'right' ? w - full : 0;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${left} 0 ${full} ${h}" width="${full}" height="${h}" role="img" aria-labelledby="t d"><title id="t">${esc(this.title)}</title><desc id="d">${esc(this.description)}</desc>`
+    const { place, perRow } = this.slot ?? { place: 0, perRow: 1 }, full = FULL / perRow;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${num(-place * GAP / perRow)} 0 ${full} ${h}" width="${full}" height="${h}" role="img" aria-labelledby="t d"><title id="t">${esc(this.title)}</title><desc id="d">${esc(this.description)}</desc>`
       + `<style>${faces}text{font-family:JBM,ui-monospace,Consolas,monospace;font-variant-ligatures:none;white-space:pre}.b{font-weight:700}${[...this.rules.values()].join('')}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>`
       + `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="15" fill="${t.card}" stroke="${t.border}" stroke-width="1.5"/>${this.body}</svg>\n`;
   }
@@ -324,7 +324,7 @@ const project = item => theme => {
 };
 
 const link = item => theme => {
-  const card = new Card(theme, { width: 300, height: 92, title: item.name, description: `${item.name}: ${item.handle}` }), n = 20;
+  const card = new Card(theme, { width: QUARTER, height: 92, title: item.name, description: `${item.name}: ${item.handle}` }), n = 21;
   card.add(`<g class="${card.entrance('flip', 0.2)}">${logo(theme, item.icon, 22, 25, 34, theme.card)}</g>`);
   card.add(`<g class="${card.entrance('rise', 0.35)}">${card.text(74, 37, item.name, { size: 19, bold: true })}${card.text(74, 58, item.handle, { size: 15.5, fill: theme.secondary })}</g>`);
   for (let i = 0; i < n; i++) card.add(card.square(74 + i * 10, 69, 7.6, theme.shades[Math.floor(i / n * 7)], card.entrance('pop', 0.6 + i * 0.05), 1.6));
@@ -360,26 +360,27 @@ export async function renderAll({ sample = false } = {}) {
     [{ file: 'header', draw: header, width: '100%', alt: `${config.name}. ${config.role}. ${config.location}` }],
     [{ file: 'about', draw: about, width: '100%', alt: `About: ${config.about.map(a => `${a.message} (${a.date})`).join('; ')}` }],
     [{ file: 'stack', draw: stack, width: '100%', alt: `Stack: ${config.stack.map(s => s.name).join(', ')}` }],
-    [{ file: 'stats', draw: stats, side: 'left', width: '50%', alt: `Stats: ${statsText(data)}` }, { file: 'languages', draw: languages, side: 'right', width: '50%', alt: `Languages: ${languagesText(data)}` }],
+    [{ file: 'stats', draw: stats, slot: { place: 0, perRow: 2 }, width: '50%', alt: `Stats: ${statsText(data)}` }, { file: 'languages', draw: languages, slot: { place: 1, perRow: 2 }, width: '50%', alt: `Languages: ${languagesText(data)}` }],
     [{ file: 'streak', draw: streak, width: '100%', alt: `Streak: ${streakText(data)}` }],
     [{ file: 'projects', draw: projectsHeading, width: '100%', alt: 'Projects' }],
   ];
-  const projects = config.projects.map((p, i) => ({ file: `project-${i + 1}-${slug(p.name)}`, draw: project(p), side: i % 2 ? 'right' : 'left', width: '50%', alt: `${p.name}: ${p.description} ${p.language}, ${p.tags.join(', ')}`, href: p.link }));
+  const projects = config.projects.map((p, i) => ({ file: `project-${i + 1}-${slug(p.name)}`, draw: project(p), slot: { place: i % 2, perRow: 2 }, width: '50%', alt: `${p.name}: ${p.description} ${p.language}, ${p.tags.join(', ')}`, href: p.link }));
   for (let i = 0; i < projects.length; i += 2) rows.push(projects.slice(i, i + 2));
-  rows.push(config.links.map(l => ({ file: `link-${slug(l.name)}`, draw: link(l), width: '23%', alt: `${l.name}: ${l.handle}`, href: l.url })));
+  const links = config.links.map((l, i) => ({ file: `link-${slug(l.name)}`, draw: link(l), slot: { place: i % 4, perRow: 4 }, width: '25%', alt: `${l.name}: ${l.handle}`, href: l.url }));
+  for (let i = 0; i < links.length; i += 4) rows.push(links.slice(i, i + 4));
   rows.push([{ file: 'footer', draw: footer, width: '100%', alt: 'git push origin main: everything up-to-date' }]);
 
   const files = new Map();
   for (const mode of ['light', 'dark']) {
     const theme = makeTheme(mode, config.colors[mode], config.loopSeconds ?? 25);
-    for (const { file, draw, side } of rows.flat()) files.set(`${file}-${mode}.svg`, await Object.assign(draw(theme, context), { side }).svg());
+    for (const { file, draw, slot } of rows.flat()) files.set(`${file}-${mode}.svg`, await Object.assign(draw(theme, context), { slot }).svg());
   }
   const picture = c => {
     const img = `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${c.file}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/${c.file}-light.svg"><img src="./profile/cards/${c.file}-light.svg" width="${c.width}" alt="${esc(c.alt)}"></picture>`;
     return c.href ? `<a href="${esc(c.href)}">${img}</a>` : img;
   };
-  // half cards touch (no space in between, or the pair would not fit); a project without a neighbour stays on the left
-  const readme = '<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->\n' + rows.map(r => `<div${r[0].side ? '' : ' align="center"'}>\n${r.map(picture).join(r[0].side ? '' : '\n')}\n</div>`).join('\n') + '\n';
+  // cards sharing a row touch (a space in between would push the last one down); an incomplete row stays on the left
+  const readme = '<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->\n' + rows.map(r => `<div${r[0].slot ? '' : ' align="center"'}>\n${r.map(picture).join(r[0].slot ? '' : '\n')}\n</div>`).join('\n') + '\n';
   return { files, readme, sample: !!data.sample };
 }
 
