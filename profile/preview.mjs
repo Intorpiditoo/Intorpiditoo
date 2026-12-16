@@ -4,7 +4,7 @@
 import http from 'node:http';
 import { renderAll } from './render.mjs';
 
-const port = Number(process.env.PORT ?? 4321), drawn = {};
+const port = Number(process.env.PORT ?? 4321), drawn = Object.create(null);
 const pane = (key, mode) => {
   const html = drawn[key].readme.replace(/<source[^>]*>/g, '').replace(/\.\/profile\/cards\/([\w-]+)-light\.svg/g, `/${key}/$1-${mode}.svg`);
   return `<section class="${mode}"><h2>${mode}</h2><article>${html}</article></section>`;
@@ -24,6 +24,7 @@ http.createServer(async (req, res) => {
     drawn[want] = await renderAll({ sample: want === 'sample' });
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(page(want));
   } catch (error) {
-    res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end(String(error.stack ?? error));
+    console.error(error);
+    res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end(`Could not draw the preview: ${error.message}`);
   }
 }).listen(port, '127.0.0.1', () => console.log(`Preview: http://localhost:${port}`));
