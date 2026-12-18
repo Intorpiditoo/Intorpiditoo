@@ -38,8 +38,8 @@
     { "name": "GitHub Actions", "icon": "githubactions" },
     { "name": "Docker", "icon": "docker" },
     { "name": "Claude", "icon": "claude" },
-    { "name": "ChatGPT", "icon": "line:chat" },
-    { "name": "Gemini", "icon": "googlegemini" },
+    { "name": "ChatGPT", "icon": "icons/openai.svg" },
+    { "name": "Gemini", "icon": "icons/gemini.svg" },
     { "name": "OpenCode", "icon": "opencode" }
   ],
   "projects": [
