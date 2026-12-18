@@ -52,31 +52,3 @@ SOFTWARE.
 
 powerbi.svg is the Microsoft Power BI logo from SVG Logos by Gil Barbara (https://github.com/gilbarbara/logos),
 taken from @iconify-json/logos 1.2.21 (icon microsoft-power-bi). SVG Logos is released under CC0 1.0 (public domain).
-
----
-
-sql.svg is the SQL file icon of vscode-icons (file_type_sql, https://github.com/vscode-icons/vscode-icons),
-taken from @iconify-json/vscode-icons 1.2.108. The yellow is darkened to #E0A01A so it shows on the light card,
-and the empty margin around it is trimmed.
-
-The MIT License (MIT)
-
-Copyright The vscode-icons Contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
