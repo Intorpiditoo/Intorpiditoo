@@ -340,7 +340,21 @@ const link = item => theme => {
   const card = new Card(theme, { width: QUARTER, height: 92, title: item.name, description: `${item.name}: ${item.handle}` }), n = 21;
   card.add(`<g class="${card.entrance('flip', 0.2)}">${logo(theme, item.icon, 22, 25, 34, theme.card)}</g>`);
   card.add(`<g class="${card.entrance('rise', 0.35)}">${card.text(74, 37, item.name, { size: 19, bold: true })}${card.text(74, 58, item.handle, { size: 15.5, fill: theme.secondary })}</g>`);
-  for (let i = 0; i < n; i++) card.add(card.square(74 + i * 10, 69, 7.6, theme.shades[Math.floor(i / n * 7)], card.entrance('pop', 0.6 + i * 0.05), 1.6));
+  // The row of squares builds up, then half a second after the card is built its shades flow from left to right, like the
+  // project squares but faster: one square about every 0.2 s. One turn of colours repeats a whole number of times in each
+  // loop, so it is back at the start every time the card rebuilds; a still copy on top hides the movement until then.
+  const colours = Array.from({ length: n }, (_, i) => theme.shades[Math.floor(i / n * 7)]), pops = colours.map((_, i) => card.entrance('pop', 0.6 + i * 0.05));
+  const start = card.built + 0.5, turn = +(card.loop / Math.max(1, Math.round(card.loop / (n * 0.2)))).toFixed(4);
+  card.rule('ls', `@keyframes ls{0%,${card.pct(start)}{opacity:0}${card.pct(start + 0.02)},100%{opacity:1}}.ls{animation:ls ${card.loop}s infinite}`);
+  card.rule('lh', `@keyframes lh{0%,${card.pct(start)}{opacity:1}${card.pct(start + 0.02)},100%{opacity:0}}.lh{animation:lh ${card.loop}s infinite}`);
+  let moving = '', still = '';
+  colours.forEach((c, i) => {
+    const x = 74 + i * 10, stops = colours.map((_, k) => `${num(k / n * 100)}%{fill:${colours[((i - k) % n + n) % n]}}`).join('');
+    card.rule('m' + i, `@keyframes m${i}{${stops}100%{fill:${c}}}`);
+    moving += card.square(x, 69, 7.6, c, pops[i], 1.6, ` style="animation:${pops[i]} ${card.loop}s infinite,m${i} ${turn}s ease-in-out ${num(start)}s infinite"`);
+    still += card.square(x, 69, 7.6, c, pops[i], 1.6);
+  });
+  card.add(`<g class="ls">${moving}</g><g class="lh">${still}</g>`);
   return card;
 };
 
