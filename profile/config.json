@@ -28,7 +28,7 @@
     { "name": "Node.js", "icon": "icons/nodejs.svg" },
     { "name": "Express", "icon": "express" },
     { "name": "C", "icon": "c" },
-    { "name": "SQL", "icon": "icons/sql.svg" },
+    { "name": "SQL", "icon": "line:database" },
     { "name": "MySQL", "icon": "mysql" },
     { "name": "SQLite", "icon": "sqlite" },
     { "name": "Prisma ORM", "icon": "prisma" },
