@@ -58,12 +58,13 @@ const KINDS = {
 };
 class Card {
   constructor(theme, { width = FULL, height, title, description }) {
-    Object.assign(this, { theme, width, height, loop: theme.loop, title, description, body: '', letters: { 400: new Set(), 700: new Set() }, rules: new Map() });
+    Object.assign(this, { theme, width, height, loop: theme.loop, title, description, body: '', letters: { 400: new Set(), 700: new Set() }, rules: new Map(), built: 0 });
   }
   pct(t) { return num(Math.max(0, Math.min(100, t / this.loop * 100))) + '%'; }
   // class that makes a piece appear at a given moment
   entrance(kind, at) {
     const k = KINDS[kind], t = Math.round(at * 40) / 40, id = k.id + Math.round(t * 40);
+    this.built = Math.max(this.built, t + k.dur); // when the last piece has finished appearing
     this.rule(id, `@keyframes ${id}{0%,${this.pct(t)}{${k.from};animation-timing-function:${k.ease}}${this.pct(t + k.dur)},${this.pct(this.loop - 0.75)}{opacity:1;transform:none}${this.pct(this.loop - 0.35)}{opacity:0;transform:none}100%{${k.from}}}.${id}{animation:${id} ${this.loop}s infinite${k.box ? ';transform-box:fill-box;transform-origin:center' : ''}}`);
     return id;
   }
@@ -315,15 +316,20 @@ const REPO = 'M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 
 const project = item => theme => {
   const card = new Card(theme, { width: HALF, height: 212, title: item.name, description: item.description }), size = Math.min(20.5, 440 / (item.name.length * 0.6));
   card.add(`<g class="${card.entrance('rise', 0.2)}"><svg x="35" y="32" width="20" height="20" viewBox="0 0 16 16"><path d="${REPO}" fill="${theme.secondary}"/></svg>${card.text(63, 50, item.name, { size, bold: true, fill: theme.accentText })}</g>`);
-  // Four squares pop in, then keep gliding to the next shade every 0.75 s (the brightest fades back to the palest),
-  // each one shade behind the one on its left, so the colour flows from left to right.
+  // Four squares pop in from the palest to the deepest shade. Half a second after the whole card has finished building,
+  // the shades start to flow from left to right: every 0.75 s each square glides to the shade of the square on its left.
   const shades = theme.levels.slice(1);
-  card.rule('lv', `@keyframes lv{${shades.map((c, i) => `${i ? i * 25 + '%' : '0%,100%'}{fill:${c}}`).join('')}}`);
-  shades.forEach((c, i) => { const pop = card.entrance('pop', 0.3 + i * 0.16); card.add(card.square(HALF - 36 - (4 - i) * 15 + 3, 37, 12, c, pop, 2.4, ` style="animation:${pop} ${card.loop}s infinite,lv 3s ease-in-out -${num((shades.length - i) % shades.length * 0.75)}s infinite"`)); });
+  shades.forEach((c, i) => { const pop = card.entrance('pop', 0.3 + i * 0.16); card.add(card.square(HALF - 36 - (4 - i) * 15 + 3, 37, 12, c, pop, 2.4, ` style="animation:${pop} ${card.loop}s infinite,q${i} ${card.loop}s ease-in-out infinite"`)); });
   wrapWords(item.description, 58, 2).forEach((line, i) => card.add(card.text(36, 94 + i * 25, line, { size: 16, cls: card.entrance('rise', 0.45 + i * 0.14) })));
   card.add(`<g class="${card.entrance('fade', 0.85)}"><circle cx="43" cy="170" r="6.5" fill="${theme.accent}"/>${card.text(57, 175.2, item.language, { size: 15, bold: true })}</g>`);
   let x = 57 + item.language.length * 9 + 18;
   item.tags.forEach((tag, i) => { const w = tag.length * 8.4 + 18; card.add(`<g class="${card.entrance('pop', 1 + i * 0.14)}"><rect x="${num(x)}" y="157" width="${num(w)}" height="26" rx="5" fill="${theme.tile}" stroke="${theme.border}" stroke-width="1.5"/>${card.text(x + 9, 175, tag, { size: 14, fill: theme.secondary })}</g>`); x += w + 9; });
+  const flow = card.built + 0.5, step = 0.75, n = shades.length;
+  shades.forEach((c, i) => {
+    let frames = `0%,${card.pct(flow)}{fill:${c}}`;
+    for (let k = 1; flow + k * step <= card.loop - 0.35; k++) frames += `${card.pct(flow + k * step)}{fill:${shades[((i - k) % n + n) % n]}}`;
+    card.rule('q' + i, `@keyframes q${i}{${frames}100%{fill:${c}}}`);
+  });
   return card;
 };
 
