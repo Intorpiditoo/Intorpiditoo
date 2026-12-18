@@ -97,7 +97,6 @@ class Card {
 // ---------- logos: simple-icons, an SVG file next to config.json, or a simple line drawing ----------
 const bySlug = new Map(Object.values(simpleIcons).filter(i => i?.slug).map(i => [i.slug, i]));
 const LINES = {
-  'line:database': { path: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
   default: { path: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/>' },
 };
 // Brand colour, moved away from the background only as far as needed to stay visible.
