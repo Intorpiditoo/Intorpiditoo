@@ -285,22 +285,25 @@ function languages(theme, { data }) {
 
 function streak(theme, { data }) {
   const { calendar } = data, { current, longest } = streaks(calendar), total = calendar.reduce((s, d) => s + d.count, 0);
-  const card = new Card(theme, { height: 274, title: 'Streak', description: streakText(data) }).heading('streak');
-  const p = 15.1, s = 12.6, x0 = 76, y0 = 110, first = new Date(calendar[0].date + 'T00:00Z').getUTCDay(), spot = i => [Math.floor((i + first) / 7), (i + first) % 7];
-  ['Mon', 'Wed', 'Fri'].forEach((d, i) => card.add(card.text(36, y0 + (i * 2 + 1) * p + 11, d, { size: 14, fill: theme.secondary })));
+  const card = new Card(theme, { height: 318, title: 'Streak', description: streakText(data) }).heading('streak');
+  // Days are 15.2 wide with a 4.5 gap: 10 px squares and 3 px gaps at GitHub's README width, like GitHub's own graph.
+  // The day labels and the calendar are centred in the card; the numbers line up under the calendar.
+  const p = 19.7, s = 15.2, y0 = 92, first = new Date(calendar[0].date + 'T00:00Z').getUTCDay(), spot = i => [Math.floor((i + first) / 7), (i + first) % 7];
+  const weeks = spot(calendar.length - 1)[0] + 1, x0 = (FULL - (44 + weeks * p - (p - s))) / 2 + 44;
+  ['Mon', 'Wed', 'Fri'].forEach((d, i) => card.add(card.text(x0 - 44, y0 + (i * 2 + 1) * p + s / 2 + 5, d, { size: 14, fill: theme.secondary })));
   let month = calendar[0].date.slice(5, 7), glow = '';
   const pace = Math.min(0.06, 1.8 / (longest.length || 1));
   calendar.forEach((d, i) => {
     const [c, r] = spot(i), x = x0 + c * p, y = y0 + r * p;
-    card.add(card.square(x, y, s, theme.levels[d.level], card.entrance('pop', 0.2 + c * 0.0185), 2.6));
+    card.add(card.square(x, y, s, theme.levels[d.level], card.entrance('pop', 0.2 + c * 0.0185), 3));
     if (r === 0 && d.date.slice(5, 7) !== month) { month = d.date.slice(5, 7); if (c < 52) card.add(card.text(x, y0 - 10, MONTHS[+month - 1], { size: 14, fill: theme.secondary })); }
-    if (longest.length && i >= longest.start && i < longest.start + longest.length) glow += card.square(x, y, s, theme.accent, card.entrance('fade', 1.7 + (i - longest.start) * pace), 2.6, ` stroke="${theme.dark ? theme.shine : theme.levels[4]}" stroke-width="2"`);
+    if (longest.length && i >= longest.start && i < longest.start + longest.length) glow += card.square(x, y, s, theme.accent, card.entrance('fade', 1.7 + (i - longest.start) * pace), 3, ` stroke="${theme.dark ? theme.shine : theme.levels[4]}" stroke-width="2"`);
   });
   card.add(glow);
   const ends = `${day(calendar[0].date, true)} - ${day(calendar.at(-1).date, true)}`;
   [[total.toLocaleString('en-US'), total === 1 ? 'contribution' : 'contributions', ends, theme.accentText], [plural(current.length, 'day'), 'current streak', range(current), theme.text], [plural(longest.length, 'day'), 'longest streak', range(longest), theme.text]].forEach(([value, label, when, fill], i) => {
-    const y = 98 + i * 62;
-    card.add(`<g class="${card.entrance('fade', 1.1 + i * 0.16)}">${card.text(918, y, value, { size: 25, bold: true, fill })}${card.text(918 + value.length * 15 + 11, y, label, { size: 16, bold: true, fill: theme.secondary })}${when ? card.text(918, y + 23, when, { size: 14.5, fill: theme.secondary }) : ''}</g>`);
+    const x = x0 + i * 400, y = 262;
+    card.add(`<g class="${card.entrance('fade', 1.1 + i * 0.16)}">${card.text(x, y, value, { size: 25, bold: true, fill })}${card.text(x + value.length * 15 + 11, y, label, { size: 16, bold: true, fill: theme.secondary })}${when ? card.text(x, y + 24, when, { size: 14.5, fill: theme.secondary }) : ''}</g>`);
   });
   return data.sample ? card.sampleLabel() : card;
 }
