@@ -99,6 +99,8 @@ const bySlug = new Map(Object.values(simpleIcons).filter(i => i?.slug).map(i => 
 const LINES = {
   'line:database': { path: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
   'line:powerbi': { color: '#F2C811', path: '<rect x="3" y="13" width="5" height="8.5" rx="1.2"/><rect x="9.5" y="8" width="5" height="13.5" rx="1.2"/><rect x="16" y="2.5" width="5" height="19" rx="1.2"/>' },
+  // simple-icons has no OpenAI or ChatGPT logo (removed at the brand's request), so ChatGPT gets a plain chat bubble.
+  'line:chat': { color: '#10A37F', path: '<path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/>' },
   default: { path: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/>' },
 };
 // Brand colour, moved away from the background only as far as needed to stay visible.
