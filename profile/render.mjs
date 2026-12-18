@@ -98,7 +98,6 @@ class Card {
 const bySlug = new Map(Object.values(simpleIcons).filter(i => i?.slug).map(i => [i.slug, i]));
 const LINES = {
   'line:database': { path: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
-  'line:powerbi': { color: '#F2C811', path: '<rect x="3" y="13" width="5" height="8.5" rx="1.2"/><rect x="9.5" y="8" width="5" height="13.5" rx="1.2"/><rect x="16" y="2.5" width="5" height="19" rx="1.2"/>' },
   default: { path: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/>' },
 };
 // Brand colour, moved away from the background only as far as needed to stay visible.
@@ -118,7 +117,8 @@ async function loadSvg(file) {
 }
 function logo(theme, name, x, y, size, background) {
   const own = svgFiles.get(name);
-  if (own) return `<svg x="${num(x)}" y="${num(y)}" width="${size}" height="${size}" viewBox="${own.viewBox}">${own.body}</svg>`;
+  // A one-colour file drawn with currentColor (like the OpenAI logo) takes the text colour, so it shows in light and dark.
+  if (own) return `<svg x="${num(x)}" y="${num(y)}" width="${size}" height="${size}" viewBox="${own.viewBox}" color="${theme.text}">${own.body}</svg>`;
   const icon = bySlug.get(name), open = `<svg x="${num(x)}" y="${num(y)}" width="${size}" height="${size}" viewBox="0 0 24 24"`;
   if (icon) return `${open} fill="${visible(theme, '#' + icon.hex, background)}"><path d="${icon.path}"/></svg>`;
   const line = LINES[name] ?? LINES.default;
