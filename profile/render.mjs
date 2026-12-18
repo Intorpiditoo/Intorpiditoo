@@ -316,10 +316,10 @@ const project = item => theme => {
   const card = new Card(theme, { width: HALF, height: 212, title: item.name, description: item.description }), size = Math.min(20.5, 440 / (item.name.length * 0.6));
   card.add(`<g class="${card.entrance('rise', 0.2)}"><svg x="35" y="32" width="20" height="20" viewBox="0 0 16 16"><path d="${REPO}" fill="${theme.secondary}"/></svg>${card.text(63, 50, item.name, { size, bold: true, fill: theme.accentText })}</g>`);
   // Four squares pop in, then keep gliding to the next shade every 0.75 s (the brightest fades back to the palest),
-  // each one shade ahead of the one on its left.
+  // each one shade behind the one on its left, so the colour flows from left to right.
   const shades = theme.levels.slice(1);
   card.rule('lv', `@keyframes lv{${shades.map((c, i) => `${i ? i * 25 + '%' : '0%,100%'}{fill:${c}}`).join('')}}`);
-  shades.forEach((c, i) => { const pop = card.entrance('pop', 0.3 + i * 0.16); card.add(card.square(HALF - 36 - (4 - i) * 15 + 3, 37, 12, c, pop, 2.4, ` style="animation:${pop} ${card.loop}s infinite,lv 3s ease-in-out -${num(i * 0.75)}s infinite"`)); });
+  shades.forEach((c, i) => { const pop = card.entrance('pop', 0.3 + i * 0.16); card.add(card.square(HALF - 36 - (4 - i) * 15 + 3, 37, 12, c, pop, 2.4, ` style="animation:${pop} ${card.loop}s infinite,lv 3s ease-in-out -${num((shades.length - i) % shades.length * 0.75)}s infinite"`)); });
   wrapWords(item.description, 58, 2).forEach((line, i) => card.add(card.text(36, 94 + i * 25, line, { size: 16, cls: card.entrance('rise', 0.45 + i * 0.14) })));
   card.add(`<g class="${card.entrance('fade', 0.85)}"><circle cx="43" cy="170" r="6.5" fill="${theme.accent}"/>${card.text(57, 175.2, item.language, { size: 15, bold: true })}</g>`);
   let x = 57 + item.language.length * 9 + 18;
