@@ -33,7 +33,7 @@
     { "name": "SQLite", "icon": "sqlite" },
     { "name": "Prisma ORM", "icon": "prisma" },
     { "name": "DBeaver", "icon": "icons/dbeaver.svg" },
-    { "name": "Power BI", "icon": "line:powerbi" },
+    { "name": "Power BI", "icon": "icons/powerbi.svg" },
     { "name": "Git", "icon": "git" },
     { "name": "GitHub Actions", "icon": "githubactions" },
     { "name": "Docker", "icon": "docker" },
