@@ -33,13 +33,23 @@
     { "name": "SQLite", "icon": "sqlite" },
     { "name": "Prisma ORM", "icon": "prisma" },
     { "name": "DBeaver", "icon": "icons/dbeaver.svg" },
-    { "name": "Power BI", "icon": "line:powerbi" },
+    { "name": "Power BI", "icon": "icons/powerbi.svg" },
     { "name": "Git", "icon": "git" },
     { "name": "GitHub Actions", "icon": "githubactions" },
     { "name": "Docker", "icon": "docker" },
-    { "name": "Claude", "icon": "claude" }
+    { "name": "Claude", "icon": "claude" },
+    { "name": "ChatGPT", "icon": "icons/openai.svg" },
+    { "name": "Gemini", "icon": "icons/gemini.svg" },
+    { "name": "OpenCode", "icon": "opencode" }
   ],
   "projects": [
+    {
+      "name": "pos-mercatino",
+      "link": "https://github.com/Intorpiditoo/pos-mercatino",
+      "description": "Point of sale for a Christmas market: cash with change, contactless card (simulated), receipts. Works offline.",
+      "language": "TypeScript",
+      "tags": ["React", "IndexedDB", "PWA"]
+    },
     {
       "name": "tornerie-valbrenta",
       "link": "https://github.com/Intorpiditoo/tornerie-valbrenta",
