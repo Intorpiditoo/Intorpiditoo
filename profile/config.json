@@ -41,6 +41,27 @@
   ],
   "projects": [
     {
+      "name": "tornerie-valbrenta",
+      "link": "https://github.com/Intorpiditoo/tornerie-valbrenta",
+      "description": "Showcase site for a machining workshop: quote requests with technical drawings, a news panel and automated tests.",
+      "language": "Astro",
+      "tags": ["TypeScript", "Node.js", "Decap CMS"]
+    },
+    {
+      "name": "zoo-backend",
+      "link": "https://github.com/Intorpiditoo/zoo-backend",
+      "description": "REST API for a zoo with login and a layered architecture, deployed by its own CI/CD pipeline.",
+      "language": "TypeScript",
+      "tags": ["Express", "Prisma", "Docker"]
+    },
+    {
+      "name": "Weather",
+      "link": "https://github.com/Intorpiditoo/Weather",
+      "description": "Weather app for smartphones: weather at your current location and search by city.",
+      "language": "TypeScript",
+      "tags": ["Ionic", "React", "Capacitor"]
+    },
+    {
       "name": "Intorpiditoo",
       "link": "https://github.com/Intorpiditoo/Intorpiditoo",
       "description": "This README. Every card is an animated SVG that builds itself out of little squares.",
