@@ -12,7 +12,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/stats-light.svg"><img src="./profile/cards/stats-light.svg" width="50%" alt="Stats: 4 commits, 0 pull requests, 0 issues, 3 stars, 1 public repo"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/languages-light.svg"><img src="./profile/cards/languages-light.svg" width="50%" alt="Languages: JavaScript 100.0%"></picture>
 </div>
 <div align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/streak-light.svg"><img src="./profile/cards/streak-light.svg" width="100%" alt="Streak: 5 contributions in the last year, current streak 1 day (Dec 16), longest streak 1 day (Dec 16)"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/streak-light.svg"><img src="./profile/cards/streak-light.svg" width="100%" alt="Streak: 5 contributions in the last year, current streak 0 days, longest streak 1 day (Dec 16)"></picture>
 </div>
 <div align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/projects-light.svg"><img src="./profile/cards/projects-light.svg" width="100%" alt="Projects"></picture>
