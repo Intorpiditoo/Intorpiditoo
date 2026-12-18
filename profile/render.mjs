@@ -315,7 +315,10 @@ const REPO = 'M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 
 const project = item => theme => {
   const card = new Card(theme, { width: HALF, height: 212, title: item.name, description: item.description }), size = Math.min(20.5, 440 / (item.name.length * 0.6));
   card.add(`<g class="${card.entrance('rise', 0.2)}"><svg x="35" y="32" width="20" height="20" viewBox="0 0 16 16"><path d="${REPO}" fill="${theme.secondary}"/></svg>${card.text(63, 50, item.name, { size, bold: true, fill: theme.accentText })}</g>`);
-  theme.levels.slice(1).forEach((c, i) => card.add(card.square(HALF - 36 - (4 - i) * 15 + 3, 37, 12, c, card.entrance('pop', 0.3 + i * 0.16), 2.4)));
+  // Four squares pop in, then keep climbing one shade every 0.75 s, each one shade ahead of the one on its left.
+  const shades = theme.levels.slice(1);
+  card.rule('lv', `@keyframes lv{${shades.map((c, i) => `${i * 25}%{fill:${c}}`).join('')}}`);
+  shades.forEach((c, i) => { const pop = card.entrance('pop', 0.3 + i * 0.16); card.add(card.square(HALF - 36 - (4 - i) * 15 + 3, 37, 12, c, pop, 2.4, ` style="animation:${pop} ${card.loop}s infinite,lv 3s step-end -${num(i * 0.75)}s infinite"`)); });
   wrapWords(item.description, 58, 2).forEach((line, i) => card.add(card.text(36, 94 + i * 25, line, { size: 16, cls: card.entrance('rise', 0.45 + i * 0.14) })));
   card.add(`<g class="${card.entrance('fade', 0.85)}"><circle cx="43" cy="170" r="6.5" fill="${theme.accent}"/>${card.text(57, 175.2, item.language, { size: 15, bold: true })}</g>`);
   let x = 57 + item.language.length * 9 + 18;
