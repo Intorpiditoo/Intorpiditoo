@@ -47,3 +47,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+powerbi.svg is the Microsoft Power BI logo from SVG Logos by Gil Barbara (https://github.com/gilbarbara/logos),
+taken from @iconify-json/logos 1.2.21 (icon microsoft-power-bi). SVG Logos is released under CC0 1.0 (public domain).
