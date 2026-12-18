@@ -37,9 +37,19 @@
     { "name": "Git", "icon": "git" },
     { "name": "GitHub Actions", "icon": "githubactions" },
     { "name": "Docker", "icon": "docker" },
-    { "name": "Claude", "icon": "claude" }
+    { "name": "Claude", "icon": "claude" },
+    { "name": "ChatGPT", "icon": "line:chat" },
+    { "name": "Gemini", "icon": "googlegemini" },
+    { "name": "OpenCode", "icon": "opencode" }
   ],
   "projects": [
+    {
+      "name": "pos-mercatino",
+      "link": "https://github.com/Intorpiditoo/pos-mercatino",
+      "description": "Point of sale for a Christmas market: cash with change, contactless card (simulated), receipts. Works offline.",
+      "language": "TypeScript",
+      "tags": ["React", "IndexedDB", "PWA"]
+    },
     {
       "name": "tornerie-valbrenta",
       "link": "https://github.com/Intorpiditoo/tornerie-valbrenta",
