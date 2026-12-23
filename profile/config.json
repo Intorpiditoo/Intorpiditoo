@@ -10,9 +10,11 @@
     "crop": null
   },
   "about": [
-    { "message": "building this profile out of little squares", "date": "Today" },
-    { "message": "learning about big data and statistics", "date": "This week" },
-    { "message": "learning about operating systems", "date": "This week" },
+    { "message": "a portfolio that builds itself live", "date": "Today" },
+    { "message": "a point-of-sale app for a Christmas market", "date": "This week" },
+    { "message": "final project of my Frontend course: a website for a machining workshop", "date": "This week" },
+    { "message": "learning about big data, statistics and operating systems", "date": "This week" },
+    { "message": "this profile, built out of little squares", "date": "Last week" },
     { "message": "a prototype of a password manager", "date": "Nov 2026" },
     { "message": "init: Starting Journey 2025", "date": "Nov 2025" }
   ],
