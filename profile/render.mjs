@@ -316,9 +316,11 @@ function wrapWords(text, max, lines) {
   return out;
 }
 const REPO = 'M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z';
+// for a project whose card opens its own site instead of the repository
+const SITE = 'M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM5.78 8.75a9.64 9.64 0 0 0 1.363 4.177c.255.426.542.832.857 1.215.245-.296.551-.705.857-1.215A9.64 9.64 0 0 0 10.22 8.75Zm4.44-1.5a9.64 9.64 0 0 0-1.363-4.177c-.307-.51-.612-.919-.857-1.215a9.927 9.927 0 0 0-.857 1.215A9.64 9.64 0 0 0 5.78 7.25Zm-5.944 1.5H1.543a6.507 6.507 0 0 0 4.666 5.5c-.123-.181-.24-.365-.352-.552-.715-1.192-1.437-2.874-1.581-4.948Zm-2.733-1.5h2.733c.144-2.074.866-3.756 1.58-4.948.12-.197.237-.381.353-.552a6.507 6.507 0 0 0-4.666 5.5Zm10.181 1.5c-.144 2.074-.866 3.756-1.58 4.948-.12.197-.237.381-.353.552a6.507 6.507 0 0 0 4.666-5.5Zm2.733-1.5a6.507 6.507 0 0 0-4.666-5.5c.123.181.24.365.353.552.714 1.192 1.436 2.874 1.58 4.948Z';
 const project = item => theme => {
   const card = new Card(theme, { width: HALF, height: 212, title: item.name, description: item.description }), size = Math.min(20.5, 440 / (item.name.length * 0.6));
-  card.add(`<g class="${card.entrance('rise', 0.2)}"><svg x="35" y="32" width="20" height="20" viewBox="0 0 16 16"><path d="${REPO}" fill="${theme.secondary}"/></svg>${card.text(63, 50, item.name, { size, bold: true, fill: theme.accentText })}</g>`);
+  card.add(`<g class="${card.entrance('rise', 0.2)}"><svg x="35" y="32" width="20" height="20" viewBox="0 0 16 16"><path d="${item.link.startsWith('https://github.com/') ? REPO : SITE}" fill="${theme.secondary}"/></svg>${card.text(63, 50, item.name, { size, bold: true, fill: theme.accentText })}</g>`);
   // Four squares pop in from the palest to the deepest shade. Half a second after the whole card has finished building,
   // the shades start to flow from left to right: every 0.75 s each square glides to the shade of the square on its left.
   const shades = theme.levels.slice(1);

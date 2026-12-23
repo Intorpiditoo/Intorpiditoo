@@ -44,6 +44,13 @@
   ],
   "projects": [
     {
+      "name": "portfolio",
+      "link": "https://intorpiditoo.github.io/",
+      "description": "My live site. It builds itself in front of you, as if a team of AI agents were working on it.",
+      "language": "JavaScript",
+      "tags": ["Vite", "GSAP", "Lenis"]
+    },
+    {
       "name": "pos-mercatino",
       "link": "https://github.com/Intorpiditoo/pos-mercatino",
       "description": "Point of sale for a Christmas market: cash with change, contactless card (simulated), receipts. Works offline.",
