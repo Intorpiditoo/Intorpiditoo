@@ -2,19 +2,19 @@
   "username": "Intorpiditoo",
   "name": "FEDERICO",
   "role": "Soon-to-be full stack developer",
-  "location": "Italy, Student ITS Smart Academy",
-  "loopSeconds": 25,
+  "age": 24,
+  "place": "Fermo, Italy",
+  "study": ["Student at", "ITS Smart Academy"],
   "photo": {
-    "file": "photo.png",
-    "kind": "logo",
-    "crop": null
+    "file": "me.webp",
+    "crop": { "left": 0, "top": 90, "width": 1200, "height": 1140 }
   },
   "about": [
     { "message": "a portfolio that builds itself live", "date": "Today" },
     { "message": "a point-of-sale app for a Christmas market", "date": "This week" },
     { "message": "final project of my Frontend course: a website for a machining workshop", "date": "This week" },
     { "message": "learning about big data, statistics and operating systems", "date": "This week" },
-    { "message": "this profile, built out of little squares", "date": "Last week" },
+    { "message": "this profile, a wall of posters", "date": "Last week" },
     { "message": "a prototype of a password manager", "date": "Nov 2026" },
     { "message": "init: Starting Journey 2025", "date": "Nov 2025" }
   ],
@@ -83,7 +83,7 @@
     {
       "name": "Intorpiditoo",
       "link": "https://github.com/Intorpiditoo/Intorpiditoo",
-      "description": "This README. Every card is an animated SVG that builds itself out of little squares.",
+      "description": "This README: a wall of posters. Each one is an animated SVG, printed again every day by GitHub Actions.",
       "language": "JavaScript",
       "tags": ["SVG", "Actions", "GraphQL"]
     }
@@ -93,15 +93,5 @@
     { "name": "GitHub", "handle": "Intorpiditoo", "icon": "github", "url": "https://github.com/Intorpiditoo" },
     { "name": "Discord", "handle": "Intorpidito", "icon": "discord", "url": "https://discord.com/users/277847789118029824" },
     { "name": "Telegram", "handle": "@Intorpiditoo", "icon": "telegram", "url": "https://t.me/Intorpiditoo" }
-  ],
-  "colors": {
-    "light": {
-      "card": "#FBF4EC", "border": "#EAD9C9", "text": "#1E120A", "secondary": "#7A6352",
-      "squares": ["#F3E5D8", "#FFCFA6", "#FFA05A", "#FF6B1A", "#B8430A"]
-    },
-    "dark": {
-      "card": "#140E0A", "border": "#2E2018", "text": "#FBF4EC", "secondary": "#A9968A",
-      "squares": ["#24180F", "#5A2A0B", "#A1480E", "#FF6B1A", "#FF9D5C"]
-    }
-  }
+  ]
 }
