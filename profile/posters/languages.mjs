@@ -18,7 +18,7 @@ export async function languages(k, { data, W, phone }) {
   // rows of at least 30%, from the biggest. A last row too low to read joins the one before
   const rows = [[]], height = row => sum(row.map(l => l.percent)) / 100 * H;
   for (const l of list) { if (sum(rows.at(-1).map(q => q.percent)) >= 30) rows.push([]); rows.at(-1).push(l); }
-  if (rows.length > 1 && height(rows.at(-1)) < (phone ? 36 : 22)) rows.at(-2).push(...rows.pop());
+  if (rows.length > 1 && height(rows.at(-1)) < H * 0.095) rows.at(-2).push(...rows.pop());
 
   const papers = k.dark ? [[k.orange, k.ink], [k.paper, k.ink], [k.deep, '#FFF6EE'], ['#34343B', '#F6F1EB'], [k.peach, k.ink], [k.brown, '#FFF6EE'], ['#55555E', '#fff']]
     : [[k.orange, k.ink], [k.black, '#FFF6EE'], [k.peach, k.ink], [k.deep, '#FFF6EE'], ['#FFDCC0', k.ink], [k.brown, '#FFF6EE'], ['#E0B394', k.ink]];
@@ -26,7 +26,7 @@ export async function languages(k, { data, W, phone }) {
   const block = async (l, x, y, w, h) => {
     const [paper, ink] = papers[list.indexOf(l) % papers.length], back = `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" fill="${paper}"/>`;
     if (w < 60 || h < 14) return back;
-    const pad = Math.min(16, h * 0.2), side = Math.max(12, pad), small = Math.min(phone ? 23 : 19, h * 0.5), text = l.name.toUpperCase();
+    const pad = Math.min(16, h * 0.2), side = Math.max(12, pad), small = phone ? Math.min(23, h * 0.6) : Math.min(19, h * 0.5), text = l.name.toUpperCase();
     // the name beside its share or, on a narrow block, under it: whichever makes it bigger
     const beside = { room: w - 2 * side - small * 3.4 - 10, tall: h - 2 * pad }, under = { room: w - 2 * side, tall: h - 2 * pad - small - 6 };
     const best = (await Promise.all([beside, under].map(async ({ room, tall }) => {
