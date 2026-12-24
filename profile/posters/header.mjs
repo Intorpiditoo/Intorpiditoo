@@ -1,36 +1,40 @@
 // The header: a big poster pasted in three sheets. Every 12 seconds the same poster, in the inks of the other theme, is pasted over it.
-import { Card, W, font, num, polar, portrait, range } from './card.mjs';
+// On phones it stands upright, and what I do is on a band under the photo.
+import { Card, font, num, polar, portrait, range } from './card.mjs';
 import { CAP, SOFT, balance, word } from './kit.mjs';
 
 const LOOK = {
-  dark: { page: '#0E0E10', word: ['#FF8540', '#F0560A'], text: '#F2F1EE', soft: '#C4C3C0', seal: ['#FF6B1A', '#1A0E06'], glow: ['#FF6B1A', 0.55] },
-  light: { page: '#FF6B1A', word: ['#FFF6EE', '#FFE6D2'], text: '#1A0E06', soft: '#1A0E06', seal: ['#1A0E06', '#FFF6EE'], glow: ['#FFD0A8', 0.75] },
+  dark: { page: '#0E0E10', word: ['#FF8540', '#F0560A'], text: '#F2F1EE', soft: '#C4C3C0', seal: ['#FF6B1A', '#1A0E06'], glow: ['#FF6B1A', 0.55], band: ['#FF6B1A', '#1A0E06'] },
+  light: { page: '#FF6B1A', word: ['#FFF6EE', '#FFE6D2'], text: '#1A0E06', soft: '#1A0E06', seal: ['#1A0E06', '#FFF6EE'], glow: ['#FFD0A8', 0.75], band: ['#1A0E06', '#FFF6EE'] },
 };
-const H = 420, SHEETS = 3, SHEET = W / SHEETS, LOOP = 24, HALF = LOOP / 2;
+const SHEETS = 3, LOOP = 24, HALF = LOOP / 2;
 
-export async function header(k, { config }) {
+export async function header(k, { config, W, phone }) {
+  const band = phone ? 134 : 0, floor = phone ? 556 : 420, H = floor + band, SHEET = W / SHEETS; // the photo stands on the floor
   const { name, role, age, place, study } = config, looks = { a: LOOK[k.dark ? 'dark' : 'light'], b: LOOK[k.dark ? 'light' : 'dark'] };
-  const card = new Card({ height: H, title: name, desc: `${role}. ${age} years old, ${place}. ${study.join(' ')}.`, loop: LOOP });
+  const card = new Card({ width: W, height: H, title: name, desc: `${role}. ${age} years old, ${place}. ${study.join(' ')}.`, loop: LOOP });
   const f = await font('poster'), margin = 24, size = Math.min((W - 2 * margin) / f.width(name, 1), 250), cap = size * CAP;
-  const me = await portrait(config.photo, 324), left = balance(await font('wide'), role, 3), right = [place, ...study];
+  const me = await portrait(config.photo, phone ? 450 : 324), left = balance(await font('wide'), role, 3), right = [place, ...study];
+  const [big, small, side, low] = phone ? [28, 21, 28, H - 28] : [25, 18, 26, H - 26], row = (list, i, lead) => low - (list.length - 1 - i) * lead; // the words at the bottom
 
   // the same poster twice: "a" in the inks of this theme, "b" in the other ones
-  card.def(`<image id="me" x="${num(W / 2 - me.width * 0.508)}" y="${H - me.height}" width="${num(me.width)}" height="${me.height}" href="${me.href}"/>`);
+  card.def(`<image id="me" x="${num(W / 2 - me.width * 0.508)}" y="${floor - me.height}" width="${num(me.width)}" height="${me.height}" href="${me.href}"/>`);
   for (const [id, look] of Object.entries(looks)) {
     card.def(`<linearGradient id="ink${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${num(-cap)}" x2="0" y2="0"><stop stop-color="${look.word[0]}"/><stop offset="1" stop-color="${look.word[1]}"/></linearGradient>`
       + `<radialGradient id="glow${id}"><stop stop-color="${look.glow[0]}" stop-opacity="${look.glow[1]}"/><stop offset="1" stop-color="${look.glow[0]}" stop-opacity="0"/></radialGradient>`);
     card.def(`<g id="poster${id}"><rect width="${W}" height="${H}" fill="${look.page}"/>${word(f, name, size, { x: W / 2, y: 32 + cap, fill: `url(#ink${id})`, anchor: 'middle' })}`
-      + `<ellipse cx="${W / 2}" cy="300" rx="215" ry="200" fill="url(#glow${id})"/><use href="#me"/>`
-      + left.map((t, i) => card.text(26, 340 + (i + 3 - left.length) * 27, t, { font: 'wide', size: 25, fill: look.text, tracking: -0.4 })).join('')
-      + right.map((t, i) => card.text(W - 26, 344 + (i + 3 - right.length) * 25, t,
-        { font: 'sansBold', size: 18, fill: i ? look.soft : look.text, anchor: 'end' })).join('')
+      + `<ellipse cx="${W / 2}" cy="${floor - 120}" rx="${phone ? 290 : 215}" ry="${phone ? 270 : 200}" fill="url(#glow${id})"/><use href="#me"/>${band ? `<rect y="${floor}" width="${W}" height="${band}" fill="${look.band[0]}"/>` : ''}`
+      + left.map((t, i) => card.text(side, row(left, i, big * 1.08), t, { font: 'wide', size: big, fill: band ? look.band[1] : look.text, tracking: -0.4 })).join('')
+      + right.map((t, i) => card.text(W - side, row(right, i, small * 1.2 + 3.4), t,
+        { font: 'sansBold', size: small, fill: band ? look.band[1] : i ? look.soft : look.text, anchor: 'end' })).join('')
       + range(SHEETS - 1, i => `<path d="M${(i + 1) * SHEET} 0V${H}" stroke="#000" stroke-opacity=".16"/><path d="M${(i + 1) * SHEET + 1} 0V${H}" stroke="#fff" stroke-opacity=".09"/>`).join('') + '</g>');
   }
-  card.def(`<g id="around">${circle(await font('sansBold'), `years old • ${place} • `.toUpperCase(), 36.75)}</g>`);
-  const sticker = (id, cls = '') => seal(card, looks[id].seal, f, { x: W - 76, y: 262, r: 50, big: String(age), cls });
+  const r = phone ? 74 : 50, spot = phone ? { x: W - 96, y: floor - 84 } : { x: W - 76, y: 262 };
+  card.def(`<g id="around">${circle(await font('sansBold'), `years old • ${place} • `.toUpperCase(), r * 0.735, r * 0.248)}</g>`);
+  const sticker = (id, cls = '') => seal(card, looks[id].seal, f, { ...spot, r, big: String(age), cls });
 
   // the paper seen from the back, the shadow under a roll, the headlights
-  const corner = 60, stops = list => list.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a === undefined ? '' : ` stop-opacity="${a}"`}/>`).join('');
+  const corner = phone ? 48 : 60, stops = list => list.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a === undefined ? '' : ` stop-opacity="${a}"`}/>`).join('');
   card.def(`<linearGradient id="roll" x1="0" y1="0" x2="0" y2="1">${stops([[0, '#A99B8E'], [0.3, '#FFFDFA'], [0.62, '#DACDC1'], [1, '#6E6259']])}</linearGradient>`
     + `<linearGradient id="fall" x1="0" y1="0" x2="0" y2="1">${stops([[0, '#000', 0.42], [1, '#000', 0]])}</linearGradient>`
     + `<linearGradient id="beam">${stops([[0, '#fff', 0], [0.5, '#FFF3E2', 0.2], [1, '#fff', 0]])}</linearGradient>`
@@ -53,7 +57,7 @@ export async function header(k, { config }) {
     card.keys('stick' + id, [[[0, s + 1.85], 'opacity:0;transform:scale(1.8) rotate(26deg);animation-timing-function:cubic-bezier(.3,0,.2,1.25)'],
       [[s + 2.3, LOOP], 'opacity:1;transform:none']]);
     card.def(`<clipPath id="down${id}">${range(SHEETS, i => `<rect class="sheet${id}${i}" x="${i * SHEET}" width="${SHEET + 0.4}" height="${H}"${id === 'b' ? ' transform="scale(1 0)"' : ''}/>`).join('')}</clipPath>`
-      + `<clipPath id="corner${id}"><path class="peel${id}" d="M${W + 80} 80V${H + 80}H-900V-846H0z"/></clipPath>`);
+      + `<clipPath id="corner${id}"><path class="peel${id}" d="M${W + 80} 80V${H + 80}H-900V${-W}H0z"/></clipPath>`);
     return `<g clip-path="url(#corner${id})"><use href="#poster${id}" clip-path="url(#down${id})"/></g>`
       + `<path class="flap${id}" transform="translate(${W} 0) scale(.001) translate(${-W} 0)" d="M${W - corner} 0L${W} ${corner}L${W - corner + 5} ${corner - 5}Z" fill="url(#back)"/>`
       + range(SHEETS, i => `<g class="roll${id}${i}" opacity="0"><rect x="${i * SHEET}" y="10" width="${SHEET}" height="34" fill="url(#fall)"/><rect class="thin${id}${i}" x="${i * SHEET}" y="-14" width="${SHEET}" height="28" fill="url(#roll)"/></g>`).join('')
@@ -77,8 +81,8 @@ function seal(card, [paper, ink], f, { x, y, r, big, cls }) {
     + `<g transform="rotate(-8)">${word(f, big, size, { y: size * 0.344, fill: ink, anchor: 'middle' })}</g></g></g>`;
 }
 // Words all the way around a circle, one outline for each letter: Firefox cannot stretch a text along a path.
-function circle(f, text, radius) {
-  const length = 2 * Math.PI * radius, size = Math.min(12.4, length / f.width(text, 1)), gap = (length - f.width(text, size)) / text.length;
+function circle(f, text, radius, largest) {
+  const length = 2 * Math.PI * radius, size = Math.min(largest, length / f.width(text, 1)), gap = (length - f.width(text, size)) / text.length;
   return f.letters(text, size, gap).filter(letter => letter.d).map(({ x, width, d }) => {
     const middle = x + width / 2;
     return `<path transform="rotate(${num(middle / length * 360)}) translate(${num(-middle)} ${-radius})" d="${d}"/>`;

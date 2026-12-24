@@ -1,6 +1,6 @@
 // A technical drawing. The lathe turns a rough bar into the pin that is on the home page of the site.
 import { font, n1, num, range, wrap } from '../card.mjs';
-import { CAP, FIRM, OUT, PH, PW, SOFT, title, word } from '../kit.mjs';
+import { CAP, FIRM, OUT, PW, SOFT, title, word } from '../kit.mjs';
 
 export const loop = 13;
 const CY = 208, LEFT = 24, RIGHT = 246, ROUGH = 49; // the axis, the two ends, the radius of the rough bar
@@ -9,10 +9,10 @@ const PIN = [[24, 71, 22], [71, 137, 45], [137, 145, 14], [145, 184, 32], [184, 
 const CUT = [[1.1, 246, 20], [2.4, 184, 20], [2.5, 184, 32], [3.3, 145, 32], [3.4, 145, 14], [3.7, 137, 14], [3.8, 137, 45], [5.1, 71, 45],
   [5.25, 71, 22], [6.2, 24, 22]];
 
-export async function draw(c, k, project) {
+export async function draw(c, k, project, { PH, phone }) {
   const f = await font('poster'), bold = await font('sansBold');
-  const grid = range(12, i => `M${(i + 1) * 20.5} 10V426`).join('') + range(20, i => `M10 ${10 + (i + 1) * 20}H260`).join('');
-  let art = `<rect width="${PW}" height="${PH}" fill="${k.cream}"/><path d="${grid}" stroke="${k.peach}" stroke-opacity=".4" stroke-width=".7"/><rect x="10" y="10" width="250" height="416" fill="none" stroke="${k.ink}" stroke-width="1.4"/>`;
+  const grid = range(12, i => `M${(i + 1) * 20.5} 10V${PH - 10}`).join('') + range(Math.floor((PH - 36) / 20), i => `M10 ${10 + (i + 1) * 20}H260`).join('');
+  let art = `<rect width="${PW}" height="${PH}" fill="${k.cream}"/><path d="${grid}" stroke="${k.peach}" stroke-opacity=".4" stroke-width=".7"/><rect x="10" y="10" width="250" height="${PH - 20}" fill="none" stroke="${k.ink}" stroke-width="1.4"/>`;
   let y = 22; title(project).split(' ').forEach((name, i) => {
     const size = 230 / f.width(name, 1);
     y += size * CAP;
@@ -54,11 +54,12 @@ export async function draw(c, k, project) {
   art += `<g class="sizes"><path d="M24 234v52M71 256v30M137 256v30M184 244v42M246 232v54" stroke="${k.ink}" stroke-opacity=".45" stroke-width=".8"/>${[[24, 71], [71, 137], [145, 184], [184, 246]].map(([l, r]) => size(l, r)).join('')}</g>`;
 
   // the box with the data, as on every drawing: what it is, then what it is made with, two cells in a row
-  const top = 304, lines = wrap(bold, project.description, 12.6, 228, 4), made = [project.language, ...project.tags].slice(0, 4), line = top + 12 + lines.length * 16.2,
-    half = (PH - 10 - line) / 2;
-  art += `<path d="M10 ${top}H260V426H10z" fill="${k.cream}" stroke="${k.ink}" stroke-width="1.4"/><path d="M10 ${n1(line)}H260M10 ${n1(line + half)}H260M135 ${n1(line)}V426" stroke="${k.ink}" fill="none"/>`;
-  const words = lines.map((text, i) => c.text(21, top + 17 + i * 16.2, text, { font: 'sansBold', size: 12.6, fill: k.ink })).join('')
-    + made.map((text, i) => c.text(21 + i % 2 * 125, line + half * (Math.floor(i / 2) + 0.5) + 4, text, { size: 12, fill: k.ink })).join('');
+  const [top, first, high, lead, small] = phone ? [322, 26, 20.5, 25, 18.5] : [304, 17, 12.6, 16.2, 12], lines = wrap(bold, project.description, high, 228, phone ? 7 : 4),
+    made = [project.language, ...project.tags].slice(0, 4), line = top + first - 5 + lines.length * lead, half = (PH - 10 - line) / 2;
+  if (phone) made.push(...made.splice(2).sort((a, b) => b.length - a.length)); // the words are bigger there: the shorter one goes last, away from the corner that lifts
+  art += `<path d="M10 ${top}H260V${PH - 10}H10z" fill="${k.cream}" stroke="${k.ink}" stroke-width="1.4"/><path d="M10 ${n1(line)}H260M10 ${n1(line + half)}H260M135 ${n1(line)}V${PH - 10}" stroke="${k.ink}" fill="none"/>`;
+  const words = lines.map((text, i) => c.text(21, top + first + i * lead, text, { font: 'sansBold', size: high, fill: k.ink })).join('')
+    + made.map((text, i) => c.text(21 + i % 2 * 125, line + half * (Math.floor(i / 2) + 0.5) + small / 3, text, { size: small, fill: k.ink })).join('');
   return { art, words };
 }
 

@@ -1,12 +1,12 @@
 // A stall at night, under the snow. The till prints a receipt, with products and prices of the real app.
 import { n1, num, random, range } from '../card.mjs';
-import { PH, PW, caption, title } from '../kit.mjs';
+import { PW, caption, title } from '../kit.mjs';
 
 export const loop = 11;
 const X = 58, WIDE = 154, SLOT = 268, TALL = 144; // the receipt, and the height of the slot it comes out of
 
-export async function draw(c, k, project) {
-  let art = `<rect width="${PW}" height="${PH}" fill="${k.black}"/>`;
+export async function draw(c, k, project, format) {
+  let art = `<rect width="${PW}" height="${format.PH}" fill="${k.black}"/>`;
 
   // snow: two layers that fall at their own pace, each drawn twice so that it never ends
   const rnd = random(11), sky = 320;
@@ -62,5 +62,5 @@ export async function draw(c, k, project) {
   });
   c.def('<linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".26"/><stop offset=".6" stop-color="#000" stop-opacity="0"/></linearGradient>');
   art += `<g transform="translate(0 7)" opacity=".4">${shade}</g>${cloth}<rect width="${PW}" height="46" fill="url(#fold)"/>`;
-  return { art, words: (await caption(c, project, title(project), k.cream)).svg, black: true };
+  return { art, words: (await caption(c, project, title(project), k.cream, format)).svg, black: true };
 }

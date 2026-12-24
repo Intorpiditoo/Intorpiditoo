@@ -1,5 +1,11 @@
 // How the wall looks: its inks, and what comes back on more than one poster.
-import { W, font, num, range, wrap } from './card.mjs';
+import { font, num, range, wrap } from './card.mjs';
+
+// The wall comes in two formats: W is its width, cols how many projects are in a row, PH how tall their posters are.
+// 846 pixels is the width of a README on a computer. On phones the wall is narrower and gets shrunk less, so its words stay big enough to read.
+export const COMPUTER = { suffix: '', phone: false, W: 846, cols: 3, PH: 436 }, PHONE = { suffix: '-phone', phone: true, W: 560, cols: 2, PH: 600 };
+// The windows where a README has less than 575 pixels: the small ones, and those where GitHub has just put the column with my photo beside it.
+export const NARROW = ['(max-width: 656px)', '(min-width: 768px) and (max-width: 944px)'];
 
 const BOTH = { orange: '#FF6B1A', deep: '#C2480A', peach: '#FFB98A', cream: '#FFF1E4', brown: '#7A2E05', ink: '#1A0E06' };
 const THEMES = {
@@ -53,7 +59,7 @@ export function tape(x, y, w, h, angle, fill, opacity = 1) {
 // Says that the numbers are made up. Only seen before the first fetch.
 export function sampleLabel(card, k) {
   card.desc += ' (sample data)';
-  const w = 132, x = W - w / 2 - 14, y = 20;
+  const w = 132, x = card.width - w / 2 - 14, y = 20;
   return card.add(`<g transform="translate(${x} ${y}) rotate(2)"><path d="M${-w / 2} -13H${w / 2}V13H${-w / 2}z" fill="${k.white}" stroke="${k.ink}" stroke-dasharray="4 3"/>${card.text(0, 5, 'Sample data', { font: 'sansBold', size: 15, fill: k.ink, anchor: 'middle' })}</g>`);
 }
 // Moves a card down, so that it does not touch the one before.
@@ -81,15 +87,18 @@ export function counters(card, f) {
 }
 
 // ---------- the poster of a project ----------
-export const PW = 270, PH = 436, EDGE = 16, IN = PW - 2 * EDGE; // the sheet, and what is left between its margins
+export const PW = 270, EDGE = 16, IN = PW - 2 * EDGE; // the width of the sheet, and what is left between its margins
 export const title = project => project.name.toUpperCase().replace(/[-_]+/g, ' ');
 // The words at the bottom: the name, what it is, what it is made with. top is where they start.
-export async function caption(card, project, name, ink) {
-  const f = await font('poster'), bold = await font('sansBold'), sans = await font('sans'), size = 13.4, lead = 17.6;
-  const lines = wrap(bold, project.description, size, IN, 4), made = [project.language, ...project.tags].join(', '), y = PH - 43 - (lines.length - 1) * lead,
-    big = name ? Math.min(80, IN / f.width(name, 1)) : 0;
-  const svg = (name ? word(f, name, big, { x: EDGE - 1, y: y - 23, fill: ink }) : '')
+export async function caption(card, project, name, ink, { PH, phone }) {
+  const f = await font('poster'), bold = await font('sansBold'), sans = await font('sans'), most = phone ? 6 : 4;
+  // the size of the words, big and small, then the space between two lines, under the name and at the bottom
+  let [size, small, lead, gap, foot] = phone ? [21, 18.5, 26, 32, 24] : [13.4, 12.4, 17.6, 23, 18];
+  while (phone && size > 17 && wrap(bold, project.description, size, IN).length > most) size -= 0.5; // there the drawing is right above
+  const lines = wrap(bold, project.description, size, IN, most), all = [project.language, ...project.tags].join(', '), made = phone ? wrap(sans, all, small, IN, 2) : [all],
+    low = i => PH - foot - (made.length - 1 - i) * 23, y = low(0) - gap - 2 - (lines.length - 1) * lead, big = name ? Math.min(80, IN / f.width(name, 1)) : 0;
+  const svg = (name ? word(f, name, big, { x: EDGE - 1, y: y - gap, fill: ink }) : '')
     + lines.map((line, i) => card.text(EDGE, y + i * lead, line, { font: 'sansBold', size, fill: ink })).join('')
-    + card.text(EDGE, PH - 18, made, { size: Math.min(12.4, IN / sans.width(made, 1)), fill: ink });
-  return { svg, top: name ? y - 23 - big * CAP : y - size * 0.72 };
+    + made.map((line, i) => card.text(EDGE, low(i), line, { size: Math.min(small, IN / sans.width(line, 1)), fill: ink })).join('');
+  return { svg, top: name ? y - gap - big * CAP : y - size * 0.72 };
 }

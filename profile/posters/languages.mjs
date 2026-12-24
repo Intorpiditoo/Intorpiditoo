@@ -1,8 +1,8 @@
 // Languages: a wall of words where the area of each block is its share. The letters get wider or narrower to fill it.
-import { Card, W, archivo, num, sum } from './card.mjs';
+import { Card, archivo, num, sum } from './card.mjs';
 import { CAP, push, sampleLabel, word } from './kit.mjs';
 
-const H = 232, GAP = 3, L = 16;
+const GAP = 3, L = 16;
 
 // The first six; what is under 1%, and the rest, goes into "Other".
 function shares(languages) {
@@ -12,13 +12,13 @@ function shares(languages) {
   return rest >= 0.05 ? [...main, { name: 'Other', percent: rest }] : main;
 }
 
-export async function languages(k, { data }) {
-  const list = shares(data.languages), share = l => l.percent.toFixed(1) + '%',
-    card = new Card({ height: H, title: 'Languages', desc: list.map(l => l.empty ? l.name : `${l.name} ${share(l)}`).join(', '), loop: L });
+export async function languages(k, { data, W, phone }) {
+  const H = phone ? 320 : 232, list = shares(data.languages), share = l => l.percent.toFixed(1) + '%',
+    card = new Card({ width: W, height: H, title: 'Languages', desc: list.map(l => l.empty ? l.name : `${l.name} ${share(l)}`).join(', '), loop: L });
   // rows of at least 30%, from the biggest. A last row too low to read joins the one before
   const rows = [[]], height = row => sum(row.map(l => l.percent)) / 100 * H;
   for (const l of list) { if (sum(rows.at(-1).map(q => q.percent)) >= 30) rows.push([]); rows.at(-1).push(l); }
-  if (rows.length > 1 && height(rows.at(-1)) < 22) rows.at(-2).push(...rows.pop());
+  if (rows.length > 1 && height(rows.at(-1)) < (phone ? 36 : 22)) rows.at(-2).push(...rows.pop());
 
   const papers = k.dark ? [[k.orange, k.ink], [k.paper, k.ink], [k.deep, '#FFF6EE'], ['#34343B', '#F6F1EB'], [k.peach, k.ink], [k.brown, '#FFF6EE'], ['#55555E', '#fff']]
     : [[k.orange, k.ink], [k.black, '#FFF6EE'], [k.peach, k.ink], [k.deep, '#FFF6EE'], ['#FFDCC0', k.ink], [k.brown, '#FFF6EE'], ['#E0B394', k.ink]];
@@ -26,7 +26,7 @@ export async function languages(k, { data }) {
   const block = async (l, x, y, w, h) => {
     const [paper, ink] = papers[list.indexOf(l) % papers.length], back = `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" fill="${paper}"/>`;
     if (w < 60 || h < 14) return back;
-    const pad = Math.min(16, h * 0.2), side = Math.max(12, pad), small = Math.min(19, h * 0.5), text = l.name.toUpperCase();
+    const pad = Math.min(16, h * 0.2), side = Math.max(12, pad), small = Math.min(phone ? 23 : 19, h * 0.5), text = l.name.toUpperCase();
     // the name beside its share or, on a narrow block, under it: whichever makes it bigger
     const beside = { room: w - 2 * side - small * 3.4 - 10, tall: h - 2 * pad }, under = { room: w - 2 * side, tall: h - 2 * pad - small - 6 };
     const best = (await Promise.all([beside, under].map(async ({ room, tall }) => {

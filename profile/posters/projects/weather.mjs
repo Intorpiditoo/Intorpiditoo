@@ -1,6 +1,6 @@
 // A cloud crosses the sun, rains where you are, and leaves.
 import { n1, num, polar, range } from '../card.mjs';
-import { OUT, PH, SOFT, caption, title } from '../kit.mjs';
+import { OUT, SOFT, caption, title } from '../kit.mjs';
 
 export const loop = 14;
 // The cloud makes the whole trip in one curve, a little slower in the middle. Light and rain follow it: reach(x) is the second it gets to x.
@@ -12,7 +12,7 @@ function reach(x) {
   return start + (end - start) * bezier(lo, x1, x2);
 }
 
-export async function draw(c, k, project) {
+export async function draw(c, k, project, format) {
   const X = 135, Y = 128, sky = 'M0 0H270V231C232 267 194 271 146 245S46 219 0 257Z';
 
   // while the cloud covers the sun, the rays get shorter and the sky darker
@@ -49,6 +49,6 @@ export async function draw(c, k, project) {
   c.keys('float', [[[0, 4], 'transform:none'], [2, 'transform:translateY(-4px)']], { loop: 4, ease: 'ease-in-out' });
   art += `<g transform="translate(0 134)"><g class="cloud" transform="translate(172 -30)"><g clip-path="url(#below)" stroke="${k.ink}" stroke-linecap="round" fill="none">${rain}</g>`
     + `<path class="float" d="M-6 22a22 22 0 0 1 2-44 34 34 0 0 1 63-12 27 27 0 0 1 43 16 20.5 20.5 0 0 1 14 40z" fill="${k.ink}"/></g></g>`
-    + `<path d="M-4 278L0 276C58 246 112 254 164 266S246 262 270 246l4-3V${PH + 4}H-4Z" fill="${k.black}"/>`;
-  return { art, words: (await caption(c, project, title(project), k.cream)).svg, black: true };
+    + `<path d="M-4 278L0 276C58 246 112 254 164 266S246 262 270 246l4-3V${format.PH + 4}H-4Z" fill="${k.black}"/>`;
+  return { art, words: (await caption(c, project, title(project), k.cream, format)).svg, black: true };
 }

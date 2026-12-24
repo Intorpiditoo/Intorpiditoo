@@ -1,24 +1,24 @@
 // News: a billboard with turning slats shows the latest three, one after the other. Under it, everything but the first.
-import { Card, W, font, num, range, sum, wrap } from './card.mjs';
-import { CAP, fit, push, word } from './kit.mjs';
+import { Card, font, num, range, sum, wrap } from './card.mjs';
+import { CAP, fit, push, tape, word } from './kit.mjs';
 
-const TOP = 22, HIGH = 224, RIM = 9, X = RIM, Y = TOP + RIM, WIDE = W - 2 * RIM, TALL = HIGH - 2 * RIM; // the frame, and the picture inside it
-const HOLD = 7, TURN = 0.3, SLATS = 26, SLAT = WIDE / SLATS, LEAD = 0.83;
+const TOP = 22, RIM = 9, X = RIM, Y = TOP + RIM, HOLD = 7, TURN = 0.3, LEAD = 0.83;
 
-export async function news(k, { config }) {
+export async function news(k, { config, W, phone }) {
+  const HIGH = phone ? 336 : 224, WIDE = W - 2 * RIM, TALL = HIGH - 2 * RIM, SLATS = phone ? 17 : 26, SLAT = WIDE / SLATS; // the frame, the picture inside it, its slats
   const list = config.about, faces = list.slice(0, 3), L = HOLD * faces.length, poster = await font('poster'), bold = await font('sansBold');
-  const cols = 3, gap = 30, col = (W - gap * (cols - 1)) / cols, others = list.slice(1).map(e => ({ ...e, lines: wrap(bold, e.message, 16.5, col - 4) }));
-  const rows = range(Math.ceil(others.length / cols), r => others.slice(r * cols, (r + 1) * cols)), rowHigh = row => 48 + 22 * Math.max(...row.map(e => e.lines.length));
-  const card = new Card({ height: TOP + HIGH + 40 + sum(rows.map(rowHigh)), title: 'News', desc: list.map(e => `${e.date}: ${e.message}`).join('; '), loop: L });
+  const under = (phone ? sheet : columns)(k, list.slice(1), W, bold);
+  const card = new Card({ width: W, height: TOP + HIGH + under.height, title: 'News', desc: list.map(e => `${e.date}: ${e.message}`).join('; '), loop: L });
 
-  // the pictures behind the slats: the date on the side, the news as big as it fits
-  const side = 54, looks = [[k.orange, k.ink, k.ink, k.paper], [k.paper, k.ink, k.orange, k.ink], ['#0B0B0D', k.orange, k.orange, '#0B0B0D']];
+  // the pictures behind the slats: the date on the side (on phones along the top), the news as big as it fits
+  const side = phone ? 0 : 54, top = phone ? 50 : 0, looks = [[k.orange, k.ink, k.ink, k.paper], [k.paper, k.ink, k.orange, k.ink], ['#0B0B0D', k.orange, k.orange, '#0B0B0D']];
   faces.forEach((e, i) => {
-    const [ground, ink, sideGround, sideInk] = looks[i], t = fit(poster, e.message.toUpperCase(), WIDE - side - 56, TALL - 44, { lead: LEAD });
-    const y = (TALL - t.size * (CAP + (t.list.length - 1) * LEAD)) / 2 + t.size * CAP, date = e.date.toUpperCase(),
-      size = Math.min(29, (TALL - 34) / poster.width(date, 1, 0.05));
-    card.def(`<pattern id="face${i}" patternUnits="userSpaceOnUse" x="${X}" y="${Y}" width="${WIDE}" height="${TALL}"><rect width="${WIDE}" height="${TALL}" fill="${ground}"/><rect width="${side}" height="${TALL}" fill="${sideGround}"/>`
-      + `<g transform="rotate(-90)">${word(poster, date, size, { x: -TALL / 2, y: side / 2 + size * CAP / 2, fill: sideInk, anchor: 'middle', tracking: 1.4 })}</g>`
+    const [ground, ink, sideGround, sideInk] = looks[i], t = fit(poster, e.message.toUpperCase(), WIDE - side - 56, TALL - top - 44, { lead: LEAD, lines: phone ? 4 : 3 });
+    const y = top + (TALL - top - t.size * (CAP + (t.list.length - 1) * LEAD)) / 2 + t.size * CAP, date = e.date.toUpperCase(),
+      size = phone ? 38 : Math.min(29, (TALL - 34) / poster.width(date, 1, 0.05));
+    card.def(`<pattern id="face${i}" patternUnits="userSpaceOnUse" x="${X}" y="${Y}" width="${WIDE}" height="${TALL}"><rect width="${WIDE}" height="${TALL}" fill="${ground}"/><rect width="${side || WIDE}" height="${top || TALL}" fill="${sideGround}"/>`
+      + (phone ? word(poster, date, size, { x: 28, y: top / 2 + size * CAP / 2, fill: sideInk, tracking: 1.4 })
+        : `<g transform="rotate(-90)">${word(poster, date, size, { x: -TALL / 2, y: side / 2 + size * CAP / 2, fill: sideInk, anchor: 'middle', tracking: 1.4 })}</g>`)
       + t.list.map((line, j) => word(poster, line, t.size, { x: side + 28, y: y + j * t.size * LEAD, fill: ink })).join('') + '</pattern>');
   });
 
@@ -39,18 +39,44 @@ export async function news(k, { config }) {
     c => faces.map((_, i) => `<rect class="turn${i}" ${slat(c)} fill="url(#face${i})" style="animation-delay:${num(0.7 + c * 0.032)}s"/>`).join('')),
       ...range(SLATS, c => `<rect ${slat(c)} fill="url(#slat)"/>`));
   card.add(`<path d="${range(SLATS - 1, c => `M${num(X + (c + 1) * SLAT)} ${Y}v${TALL}`).join('')}" stroke="#000" stroke-opacity=".38"/>`);
-  // four lamps on their arms
-  [0.125, 0.375, 0.625, 0.875].map(p => p * W).forEach(x => card.add(`<ellipse cx="${num(x)}" cy="${Y}" rx="120" ry="104" fill="url(#cone)" clip-path="url(#pane)"/><path d="M${num(x)} ${TOP + 3}V7" stroke="${frame}" stroke-width="4"/>`
+  // the lamps on their arms
+  const lamps = phone ? 3 : 4; range(lamps, i => (i + 0.5) / lamps * W).forEach(x => card.add(`<ellipse cx="${num(x)}" cy="${Y}" rx="120" ry="104" fill="url(#cone)" clip-path="url(#pane)"/><path d="M${num(x)} ${TOP + 3}V7" stroke="${frame}" stroke-width="4"/>`
     + `<path d="M${num(x - 19)} 12q19-15 38 0l3 7h-44z" fill="${frame}"/><path d="M${num(x - 15)} 19h30" stroke="${k.dark ? '#FFE3C4' : k.peach}" stroke-width="3" stroke-linecap="round"/>`));
 
-  let y = TOP + HIGH + 40;
-  for (const row of rows) {
-    row.forEach((e, c) => {
-      const x = c * (col + gap);
-      card.add(card.text(x, y, e.date, { font: 'sansBold', size: 14, fill: k.accent }),
-        ...e.lines.map((line, j) => card.text(x, y + 24 + j * 22, line, { font: 'sansBold', size: 16.5, fill: k.text })));
-    });
-    y += rowHigh(row);
-  }
+  under.draw(card, TOP + HIGH);
   return push(card, 12);
+}
+
+// Under the billboard, on a computer: three columns, straight on the page.
+function columns(k, list, W, bold) {
+  const cols = 3, gap = 30, col = (W - gap * (cols - 1)) / cols, others = list.map(e => ({ ...e, lines: wrap(bold, e.message, 16.5, col - 4) }));
+  const rows = range(Math.ceil(others.length / cols), r => others.slice(r * cols, (r + 1) * cols)), rowHigh = row => 48 + 22 * Math.max(...row.map(e => e.lines.length));
+  return { height: 40 + sum(rows.map(rowHigh)), draw(card, top) {
+    let y = top + 40;
+    for (const row of rows) {
+      row.forEach((e, c) => {
+        const x = c * (col + gap);
+        card.add(card.text(x, y, e.date, { font: 'sansBold', size: 14, fill: k.accent }),
+          ...e.lines.map((line, j) => card.text(x, y + 24 + j * 22, line, { font: 'sansBold', size: 16.5, fill: k.text })));
+      });
+      y += rowHigh(row);
+    }
+  } };
+}
+// On phones: one below the other, on a sheet, with the dates on the left.
+function sheet(k, list, W, bold) {
+  const size = 22, lead = 28, pad = 20, left = 24, x = 152, others = list.map(e => ({ ...e, lines: wrap(bold, e.message, size, W - x - left) })), high = e => pad * 2 + e.lines.length * lead - 6,
+    [paper, ink, accent] = k.dark ? [k.black, k.white, k.accent] : [k.paper, k.ink, k.deep], total = sum(others.map(high));
+  return { height: others.length ? 24 + total + 8 : 0, draw(card, top) {
+    if (!others.length) return;
+    let y = top + 24;
+    card.add(`<rect x="4" y="${y + 5}" width="${W - 6}" height="${total}" fill="#000" opacity="${k.dark ? 0.4 : 0.12}"/><rect y="${y}" width="${W}" height="${total}" fill="${paper}"/>`);
+    others.forEach((e, i) => {
+      if (i) card.add(`<path d="M${left} ${y}H${W - left}" stroke="${ink}" stroke-opacity=".2" stroke-width="1.5"/>`);
+      card.add(card.text(left, y + pad + size * 0.78, e.date, { font: 'sansBold', size: 19, fill: accent }),
+        ...e.lines.map((line, j) => card.text(x, y + pad + size * 0.78 + j * lead, line, { font: 'sansBold', size, fill: ink })));
+      y += high(e);
+    });
+    card.add(tape(W / 2, top + 25, 92, 26, -1.5, k.dark ? '#E9DCCF' : '#E8D3BF', 0.86));
+  } };
 }

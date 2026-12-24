@@ -8,7 +8,6 @@ import * as hb from 'harfbuzzjs';
 import * as simpleIcons from 'simple-icons';
 
 const profile = new URL('../', import.meta.url);
-export const W = 846; // the width of a README on GitHub: one unit is one pixel on a computer
 
 // ---------- small helpers ----------
 export const num = n => String(Math.round(n * 100) / 100);
@@ -105,7 +104,7 @@ export class Card {
   body = ''; defs = ''; // what is drawn, and the shapes it reuses
   css = new Map(); calm = ''; // the rules, and those for who asked for less motion
   fonts = new Map(); // the letters used with each font
-  constructor({ width = W, height, title, desc = '', loop = 20 }) { Object.assign(this, { width, height, title, desc, loop }); }
+  constructor({ width, height, title, desc = '', loop = 20 }) { Object.assign(this, { width, height, title, desc, loop }); }
   add(...parts) { this.body += parts.join(''); return this; }
   def(svg) { this.defs += svg; return this; }
   rule(id, css) { if (!this.css.has(id)) this.css.set(id, css); return id; }

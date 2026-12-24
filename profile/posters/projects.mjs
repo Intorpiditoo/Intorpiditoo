@@ -1,21 +1,21 @@
-// Projects: posters pasted three in a row, each with a corner that lifts in the wind.
+// Projects: posters pasted three in a row, two on phones, each with a corner that lifts in the wind.
 // The drawing of a project is the file in projects/ with its name. Without one it gets a poster made of type.
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
-import { Card, W, embed, font, num, slug } from './card.mjs';
-import { PH, PW, SOFT, inks, tape, word } from './kit.mjs';
+import { Card, embed, font, num, slug } from './card.mjs';
+import { PW, SOFT, inks, tape, word } from './kit.mjs';
 
-const COLS = 3, CW = W / COLS, STEP = (W - PW) / (COLS - 1), TOP = 14, CH = PH + 26; // a card is a little bigger than its sheet: tape above, shadow below
+const TOP = 14, MORE = 26, step = ({ W, cols }) => (W - PW) / (cols - 1); // a card is a little bigger than its sheet: tape above, shadow below
 async function drawing(project) {
   const own = new URL(`projects/${slug(project.name)}.mjs`, import.meta.url), type = new URL('projects/_type.mjs', import.meta.url);
   return import(await fs.access(own).then(() => own, () => type));
 }
 
 export const project = index => async (k, context) => {
-  const item = context.config.projects[index], { loop, draw } = await drawing(item), col = index % COLS;
-  const x = col * (STEP - CW), y = TOP, right = x + PW, low = y + PH,
-    card = new Card({ width: CW, height: CH, title: item.name, desc: `${item.description} ${[item.language, ...item.tags].join(', ')}`, loop });
-  const { art, words, black } = await draw(card, k, item, { index, wall: () => print(context, index) });
+  const { W, cols, PH } = context, item = context.config.projects[index], { loop, draw } = await drawing(item), col = index % cols, CW = W / cols;
+  const x = col * (step(context) - CW), y = TOP, right = x + PW, low = y + PH,
+    card = new Card({ width: CW, height: PH + MORE, title: item.name, desc: `${item.description} ${[item.language, ...item.tags].join(', ')}`, loop });
+  const { art, words, black } = await draw(card, k, item, { ...context, index, wall: () => print(context, index) });
 
   // the lower corner lifts, trembles and comes back
   const fold = 15, gust = loop * 0.55 + col * 0.35, wind = [[0, 0], [gust, 0], [gust + 0.45, 13], [gust + 0.8, 6], [gust + 1.15, 11], [gust + 1.9, 0], [loop, 0]];
@@ -44,13 +44,14 @@ class Still extends Card {
   }
 }
 const print = (context, index) => context.wall ??= printWall(context, index); // once: it is the same for both themes
-async function printWall({ config }, index) {
+async function printWall(context, index) {
+  const { config, W, cols, PH, phone } = context, CH = PH + MORE, rows = phone ? 1 : 2;
   const fonts = Object.fromEntries(await Promise.all(['sans', 'sansBold', 'mono', 'monoBold', 'wide'].map(async name => [name, await font(name)]))), k = inks('light');
-  const first = Math.max(0, Math.floor(index / COLS) - 1) * COLS, shown = config.projects.slice(first, first + 2 * COLS), high = Math.ceil(shown.length / COLS) * CH,
-    spot = i => [i % COLS * STEP, Math.floor(i / COLS) * CH + TOP];
+  const first = Math.max(0, Math.floor(index / cols) - rows + 1) * cols, shown = config.projects.slice(first, first + rows * cols), high = Math.ceil(shown.length / cols) * CH,
+    spot = i => [i % cols * step(context), Math.floor(i / cols) * CH + TOP];
   const sheets = await Promise.all(shown.map(async (item, i) => {
     const { loop, draw } = await drawing(item), card = new Still({ width: PW, height: PH, title: '', loop }, fonts),
-      { art, words } = await draw(card, k, item, { index: first + i }), [x, y] = spot(i);
+      { art, words } = await draw(card, k, item, { ...context, index: first + i, wall: null }), [x, y] = spot(i);
     const own = svg => svg.replace(/\bid="/g, `id="p${i}-`).replace(/url\(#/g, `url(#p${i}-`).replace(/href="#/g, `href="#p${i}-`); // ids that cannot clash
     return `<svg x="${x}" y="${y}" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}"><defs>${own(card.defs)}</defs>${own(art + words)}</svg>`;
   }));

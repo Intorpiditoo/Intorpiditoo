@@ -1,6 +1,6 @@
 // Leo, the lion that answers the first route of the API. His mane is in layers, like the code.
 import { font, n1, num, polar, range } from '../card.mjs';
-import { FIRM, OUT, PH, PW, SOFT, caption, title } from '../kit.mjs';
+import { FIRM, OUT, PW, SOFT, caption, title } from '../kit.mjs';
 
 export const loop = 9;
 const X = 135, Y = 140, ROAR = 3.1, TURN = Math.PI * 2;
@@ -11,8 +11,8 @@ const mane = (locks, inner, outer, half, shift) => range(locks, i => {
 }).join('');
 const both = svg => svg + `<g transform="scale(-1 1)">${svg}</g>`; // the same on the two sides of the face
 
-export async function draw(c, k, project) {
-  let art = `<rect width="${PW}" height="${PH}" fill="${k.black}"/><g transform="translate(${X} ${Y})">`;
+export async function draw(c, k, project, format) {
+  let art = `<rect width="${PW}" height="${format.PH}" fill="${k.black}"/><g transform="translate(${X} ${Y})">`;
 
   // the mane sways, and when he roars the outer layers follow the inner one
   [[14, 50, 127, 0.27, 0, k.deep, 9, 0.16], [14, 46, 107, 0.26, TURN / 28, k.orange, -11, 0.08],
@@ -41,12 +41,12 @@ export async function draw(c, k, project) {
     + both(line('M-39-20Q-27-30-14-20', k.brown, 3.5) + line('M-22 24h.1M-17 30h.1M-27 30h.1', k.brown, 3)) + '</g>';
 
   // the question, typed letter by letter, and the answer
-  const mono = await font('monoBold'), ask = 'GET /api/animals/1', size = 11.4, wide = mono.width(ask, size), left = X - wide / 2, at = t => num(t / loop * 100) + '%';
-  c.def(`<clipPath id="typed"><rect class="typed" x="${n1(left)}" y="270" width="${n1(wide + 1)}" height="20"/></clipPath>`);
+  const mono = await font('monoBold'), ask = 'GET /api/animals/1', [size, y] = format.phone ? [18, 303] : [11.4, 284], wide = mono.width(ask, size), left = X - wide / 2, at = t => num(t / loop * 100) + '%';
+  c.def(`<clipPath id="typed"><rect class="typed" x="${n1(left)}" y="${n1(y - size * 1.23)}" width="${n1(wide + 1)}" height="${n1(size * 1.75)}"/></clipPath>`);
   c.rule('typed', `@keyframes typed{0%,${at(0.8)}{transform:scaleX(0);animation-timing-function:steps(${ask.length},end)}${at(2.4)},100%{transform:none}}.typed{animation:typed ${loop}s linear infinite;transform-origin:${n1(left)}px 0}`);
   c.keys('ask', [[[0, ROAR], 'opacity:1'], [[ROAR + 0.1, loop - 0.1], 'opacity:0'], [loop, 'opacity:1']]);
   c.keys('answer', [[[0, ROAR], 'opacity:0;transform:scale(.6)' + OUT], [[ROAR + 0.4, loop - 0.4], 'opacity:1;transform:none'],
-    [[loop - 0.1, loop], 'opacity:0;transform:none']], { extra: `transform-origin:${X}px 284px` });
-  art += `<g class="ask" opacity="0"><g clip-path="url(#typed)">${c.text(left, 284, ask, { font: 'monoBold', size, fill: k.peach })}</g></g><g class="answer">${c.text(X, 284, '"name": "Leo"', { font: 'monoBold', size: size + 1.2, fill: k.cream, anchor: 'middle' })}</g>`;
-  return { art, words: (await caption(c, project, title(project), k.cream)).svg, black: true };
+    [[loop - 0.1, loop], 'opacity:0;transform:none']], { extra: `transform-origin:${X}px ${y}px` });
+  art += `<g class="ask" opacity="0"><g clip-path="url(#typed)">${c.text(left, y, ask, { font: 'monoBold', size, fill: k.peach })}</g></g><g class="answer">${c.text(X, y, '"name": "Leo"', { font: 'monoBold', size: size + 1.2, fill: k.cream, anchor: 'middle' })}</g>`;
+  return { art, words: (await caption(c, project, title(project), k.cream, format)).svg, black: true };
 }
