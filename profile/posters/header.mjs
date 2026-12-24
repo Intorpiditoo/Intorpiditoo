@@ -1,5 +1,5 @@
 // The header: a big poster pasted in three sheets. Every 12 seconds the same poster, in the inks of the other theme, is pasted over it.
-import { Card, W, font, n1, num, polar, portrait, range } from './card.mjs';
+import { Card, W, font, num, polar, portrait, range } from './card.mjs';
 import { CAP, SOFT, balance, word } from './kit.mjs';
 
 const LOOK = {
@@ -26,9 +26,8 @@ export async function header(k, { config }) {
         { font: 'sansBold', size: 18, fill: i ? look.soft : look.text, anchor: 'end' })).join('')
       + range(SHEETS - 1, i => `<path d="M${(i + 1) * SHEET} 0V${H}" stroke="#000" stroke-opacity=".16"/><path d="M${(i + 1) * SHEET + 1} 0V${H}" stroke="#fff" stroke-opacity=".09"/>`).join('') + '</g>');
   }
-  const r = 50, ring = r * 0.735;
-  card.def(`<path id="ring" d="M0 ${n1(-ring)}A${n1(ring)} ${n1(ring)} 0 1 1 -.01 ${n1(-ring)}"/>`); // the line the words of the sticker run along
-  const sticker = (id, cls = '') => seal(card, looks[id].seal, f, { x: W - 76, y: 262, r, ring, big: String(age), around: `years old • ${place} • `, cls });
+  card.def(`<g id="around">${circle(await font('sansBold'), `years old • ${place} • `.toUpperCase(), 36.75)}</g>`);
+  const sticker = (id, cls = '') => seal(card, looks[id].seal, f, { x: W - 76, y: 262, r: 50, big: String(age), cls });
 
   // the paper seen from the back, the shadow under a roll, the headlights
   const corner = 60, stops = list => list.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a === undefined ? '' : ` stop-opacity="${a}"`}/>`).join('');
@@ -70,11 +69,18 @@ export async function header(k, { config }) {
   return card.add(`<g clip-path="url(#page)"><g class="older" visibility="hidden"><use href="#posterb"/>${sticker('b')}</g>${paste('a', 0)}${paste('b', HALF)}<path class="car" transform="translate(-420 0)" d="M90 0H350L260 ${H}H0Z" fill="url(#beam)"/></g>`);
 }
 
-// A round sticker, with words that run around the edge.
-function seal(card, [paper, ink], f, { x, y, r, ring, big, around, cls }) {
+// A round sticker, with the words of #around that turn along its edge.
+function seal(card, [paper, ink], f, { x, y, r, big, cls }) {
   const teeth = 26, size = r * 0.92, edge = range(teeth * 2, i => polar(i * Math.PI / teeth, i % 2 ? r * 0.93 : r)).join('L');
   card.keys('spin', [[0, 'transform:rotate(0)'], [LOOP, 'transform:rotate(360deg)']]);
-  const words = card.text(0, 0, around.toUpperCase(), { font: 'sansBold', size: 12.4, fill: ink }).replace(' x="0" y="0"', '').replace('>',
-    `><textPath href="#ring" textLength="${n1(2 * Math.PI * ring - 1)}">`).replace('</text>', '</textPath></text>');
-  return `<g transform="translate(${num(x)} ${num(y)})"><g${cls ? ` class="${cls}"` : ''}><g class="spin"><path d="M${edge}Z" fill="${paper}"/>${words}</g><g transform="rotate(-8)">${word(f, big, size, { y: size * 0.344, fill: ink, anchor: 'middle' })}</g></g></g>`;
+  return `<g transform="translate(${num(x)} ${num(y)})"><g${cls ? ` class="${cls}"` : ''}><g class="spin"><path d="M${edge}Z" fill="${paper}"/><use href="#around" fill="${ink}"/></g>`
+    + `<g transform="rotate(-8)">${word(f, big, size, { y: size * 0.344, fill: ink, anchor: 'middle' })}</g></g></g>`;
+}
+// Words all the way around a circle, one outline for each letter: Firefox cannot stretch a text along a path.
+function circle(f, text, radius) {
+  const length = 2 * Math.PI * radius, size = Math.min(12.4, length / f.width(text, 1)), gap = (length - f.width(text, size)) / text.length;
+  return f.letters(text, size, gap).filter(letter => letter.d).map(({ x, width, d }) => {
+    const middle = x + width / 2;
+    return `<path transform="rotate(${num(middle / length * 360)}) translate(${num(-middle)} ${-radius})" d="${d}"/>`;
+  }).join('');
 }
