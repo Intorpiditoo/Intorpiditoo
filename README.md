@@ -15,7 +15,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/stack-light.svg"><img src="./profile/cards/stack-light.svg" width="100%" align="top" alt="Stack: JavaScript, TypeScript, React, Ionic, HTML, PHP, Laravel, Python, Node.js, Express, C, SQL, MySQL, SQLite, Prisma ORM, DBeaver, Power BI, Git, GitHub Actions, Docker, Claude, ChatGPT, Gemini, OpenCode"></picture>
 </div>
 <div>
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/numbers-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/numbers-light.svg"><img src="./profile/cards/numbers-light.svg" width="100%" align="top" alt="Numbers: 89 commits, 113 contributions in the last 30 days (best day Dec 18 with 49), 11 pull requests, 6 public repos, 9 stars"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/numbers-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/numbers-light.svg"><img src="./profile/cards/numbers-light.svg" width="100%" align="top" alt="Numbers: 90 commits, 114 contributions in the last 30 days (best day Dec 18 with 49), 11 pull requests, 6 public repos, 9 stars"></picture>
 </div>
 <div>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/languages-light.svg"><img src="./profile/cards/languages-light.svg" width="100%" align="top" alt="Languages: TypeScript 52.1%, JavaScript 20.5%, CSS 15.7%, Astro 7.7%, HTML 3.5%, Other 0.5%"></picture>
