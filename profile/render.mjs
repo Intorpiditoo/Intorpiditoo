@@ -9,14 +9,14 @@ import { COMPUTER, NARROW, PHONE, inks } from './posters/kit.mjs';
 import { languages } from './posters/languages.mjs';
 import { news } from './posters/news.mjs';
 import { numbers } from './posters/numbers.mjs';
-import { project } from './posters/projects.mjs';
+import { arrange, project } from './posters/projects.mjs';
 import { stack } from './posters/stack.mjs';
 
 const here = new URL('./', import.meta.url);
 
 // Every row of the README, in order. The posters of a row share its width, and the ones that do not fit go below.
 function wall({ projects, links }) {
-  const posters = projects.map((p, i) => ({ name: `project-${slug(p.name)}`, link: p.link, width: 100 / COMPUTER.cols, narrow: 100 / PHONE.cols, draw: project(i) }));
+  const posters = projects.map((p, i) => ({ name: `project-${slug(p.name)}`, link: p.link, width: p.wide ? 100 : 100 / COMPUTER.cols, narrow: p.wide ? 100 : 100 / PHONE.cols, draw: project(i) }));
   const count = links.length + 1, tabs = links.map((l, i) => ({ name: `link-${slug(l.name)}`, link: l.url, width: 100 / count, draw: tab(l, i, count) }));
   tabs.splice(count >> 1, 0, { name: 'link-taken', width: 100 / count, draw: torn(count), silent: true });
   return [
@@ -46,6 +46,7 @@ export async function renderAll({ sample = false, data } = {}) {
   const config = JSON.parse(await fs.readFile(new URL('config.json', here), 'utf8'));
   if (!data && !sample) data = await fs.readFile(new URL('data/github.json', here), 'utf8').then(JSON.parse, () => null);
   data ??= sampleData();
+  config.projects = await arrange(config.projects);
   const rows = wall(config), files = new Map(), alt = new Map();
   await loadLogos([...config.stack, ...config.links]);
   for (const format of [COMPUTER, PHONE]) {

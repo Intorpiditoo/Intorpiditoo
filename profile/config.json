@@ -1,7 +1,7 @@
 {
   "username": "Intorpiditoo",
   "name": "FEDERICO",
-  "role": "Soon-to-be full stack developer",
+  "role": "Soon-to-be AI-native full stack developer",
   "age": 24,
   "place": "Fermo, Italy",
   "study": ["Student at", "ITS Smart Academy"],
@@ -86,6 +86,13 @@
       "description": "This README: a wall of posters. Each one is an animated SVG, printed again every day by GitHub Actions.",
       "language": "JavaScript",
       "tags": ["SVG", "Actions", "GraphQL"]
+    },
+    {
+      "name": "claude-statusline",
+      "link": "https://github.com/Intorpiditoo/claude-statusline",
+      "description": "My status line for Claude Code: limits used and when they restart, cost, model and effort. One command installs it.",
+      "language": "JavaScript",
+      "tags": ["Node.js", "npx"]
     }
   ],
   "links": [
