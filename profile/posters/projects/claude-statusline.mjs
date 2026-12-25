@@ -21,7 +21,7 @@ export async function draw(c, k, project, { W, PH, phone }) {
   const names = lines.map((_, i) => head + cap + i * (cap + 12)), about = wrap(bold, project.description, big, phone ? IN : 560), first = names.at(-1) + (phone ? 41 : 28);
   const box = first + (about.length - 1) * lead + (phone ? 56 : 20), prompt = box + mono * 1.23, floor = box + mono * 1.85, line = floor + mono * 1.6;
   const bar = (IN - (phone ? 23 * u : 57 * u + 30)) / 2, x5 = EDGE + 3 * u, end5 = x5 + bar + u, x7 = end5 + 15 * u, end7 = x7 + bar + u,
-    [xc, yc] = phone ? [EDGE, line + 32] : [end7 + 6 * u, line], left = EDGE + 2 * u; // the cost and the model go below on phones, as in a narrow terminal
+    [xc, yc, xm] = phone ? [EDGE, line + 32, x7 - 3 * u] : [end7 + 6 * u, line, end7 + 25 * u], left = EDGE + 2 * u; // the cost and the model go below on phones, as in a narrow terminal, the model under the 7 days
 
   // the little Claude sits on the prompt, between the two texts, or on phones on the second word; its eyes follow the edge of the orange, and turn more the further it is
   const [s, from, to, cy] = phone ? [6, EDGE + f.width(lines[0], size), W - EDGE, names[1] - cap] : [5, EDGE + 560, W - EDGE - sans.width(tags, small), box], cx = Math.round((from + to) / 2);
@@ -70,7 +70,7 @@ export async function draw(c, k, project, { W, PH, phone }) {
       + `<g clip-path="url(#ask)"><g clip-path="url(#typed)"><g class="ask" ${rolled}>${ASKED.map((t, i) => say(left, prompt + i * row, t)).join('')}</g></g></g>`
       + `<g class="blink"><rect class="typed" x="${num(left + 1)}" y="${num(prompt - mono * 0.86)}" width="${num(u - 1)}" height="${num(mono * 1.12)}" fill="${ink}" ${wrote}/></g>`
       + say(EDGE, line, '5h', soft) + meter('five', x5, USED[STILL]) + `<g class="bell">${say(end5 + 4 * u, line, '18:30', soft)}</g>` + say(x7 - 3 * u, line, '7g', soft) + meter('week', x7, WEEK + STILL)
-      + `<g clip-path="url(#row)">${shares}</g><g clip-path="url(#${phone ? 'below' : 'row'})">${costs}</g>` + say(xc + 19 * u, yc, 'Opus 5.6') + say(xc + 28 * u, yc, 'max', soft);
+      + `<g clip-path="url(#row)">${shares}</g><g clip-path="url(#${phone ? 'below' : 'row'})">${costs}</g>` + say(xm, yc, 'Opus 5.6') + say(xm + 9 * u, yc, 'max', soft);
   };
   return {
     art: `<rect width="${W}" height="${PH}" fill="${k.black}"/><g class="tone" fill="${k.orange}"><rect class="used" x="${-W}" width="${W}" height="${PH}" ${spent}/></g>`,
